@@ -1,5 +1,8 @@
 # JagrikONE
 
+**Live Demo Link---
+-https://jagrikone.ai.studio
+
 **Check. Report. Follow up.** — An independent civic-tech AI-powered cyber safety platform built by **Team Heisenbug**.
 
 > **Independent Civic-Tech Disclaimer:** JagrikONE is an independent civic-tech prototype. It is **not** a government portal, is **not** affiliated with any law-enforcement agency, bank, or regulatory authority, and does **not** file complaints on your behalf. In prototype/demo mode, sample community reports and case timelines use illustrative data. If you have lost money or are in immediate danger, call **1930** (National Cyber Crime Helpline) or visit official government portals directly.
