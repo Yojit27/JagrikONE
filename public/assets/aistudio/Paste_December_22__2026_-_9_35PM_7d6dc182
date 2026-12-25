@@ -1,0 +1,296 @@
+You are a senior full-stack product engineer and UI/UX designer. Build the complete, production-quality, interactive web application for **JagrikONE** ("Check. Report. Follow up.") — an independent civic-tech AI-powered cyber safety platform by Team Heisenbug (NOT a government portal).
+
+CRITICAL: Preserve EVERY visual token, layout frame, custom SVG, animation, greeting pill, loading screen, and mobile UI pattern from my Stitch ("Cordon Style") design system below. Do NOT redesign it into a generic SaaS template, do NOT add heavy drop shadows or glossy gradients, and do NOT add a mobile bottom navigation bar.
+
+========================================================
+1. TECH STACK & ARCHITECTURE
+========================================================
+- React + TypeScript + Vite + Tailwind CSS.
+- Icons: Google `Material Symbols Outlined` (loaded via Google Fonts, `display=block`).
+- Fonts: `Plus Jakarta Sans` (weights 400, 500, 600, 700) for display/headline/title/body/label; `JetBrains Mono` (weights 500, 700) for micro-labels, counters, badges, codes, and uppercase architectural metadata.
+- AI integration: Build a clean service layer (`src/services/ai.ts`) wired to Gemini (using structured JSON outputs) for Scam Checker (text, link, screenshot multimodal, QR payload), Incident Assistant classification, and Help Chatbot RAG-style responses. Include a robust deterministic client-side fallback so every feature works seamlessly even without an API key or offline.
+- **CRITICAL**: The red `1930` Emergency flow MUST have ZERO AI or network dependency (100% static, instant, always available).
+- Data & Auth layer: Define clean TypeScript types matching a Supabase Postgres + PostGIS + pgvector schema (`profiles`, `cases`, `case_events`, `evidence`, `community_reports`, `number_reports`, `patterns`, `authority_routes`, `awareness_articles`, `kb_chunks`, `alerts`, `family_links`) with RLS/view intent documented in `src/lib/supabaseSchema.ts`, backed by a persistent localStorage demo store so the app is fully interactive out-of-the-box with realistic clearly-labelled illustrative sample data (including Ravi's KYC call timeline and the fake electricity-bill campaign).
+- Map layer: Use Leaflet + OpenStreetMap styled in dark architectural slate (matching `#19272D`/`#1F3037`/`#36464C` with `#E0FF91`/`#E5442C`/`#2E9E6B` markers and coarse area/pincode circles only). If tiles fail to load in sandbox/offline environments, render an interactive dark SVG vector fallback map with zoom/layer toggles so it never looks broken.
+
+========================================================
+2. EXACT DESIGN SYSTEM TOKENS (TAILWIND CONFIG)
+========================================================
+Configure Tailwind with these exact tokens:
+- Colors:
+  - `dark-surface`: `#19272D` (main background)
+  - `dark-on-surface`: `#FFFFFF`
+  - `dark-card`: `#1F3037` (card/panel background)
+  - `dark-on-card`: `#FFFFFF`
+  - `dark-elevated`: `#263B43` (active pills, hover, inner inputs)
+  - `dark-on-elevated`: `#FFFFFF`
+  - `dark-muted`: `#ACB9BC`
+  - `dark-outline`: `#36464C` (crisp 1px architectural grid borders)
+  - `primary`: `#E0FF91` (electric lime accent)
+  - `on-primary`: `#19272D`
+  - `lime-soft`: `#C8E878` (hover state)
+  - `on-lime-soft`: `#19272D`
+  - `danger`: `#E5442C`
+  - `on-danger`: `#06151A`
+  - `danger-surface`: `#2E1414`
+  - `on-danger-surface`: `#FFDAD6`
+  - `safe`: `#2E9E6B`
+  - `on-safe`: `#06151A`
+  - `safe-surface`: `#122D24`
+  - `on-safe-surface`: `#C2F0D8`
+  - Logo circuit cyan: `#7AD7DF`
+- Type Scale:
+  - `display-lg`: 2.75rem / lh 1.12 / ls -0.02em / 600
+  - `headline-lg`: 2rem / lh 1.2 / ls -0.02em / 600
+  - `headline-lg-mobile`: 1.625rem / lh 1.2 / ls -0.02em / 600
+  - `headline-md`: 1.375rem / lh 1.28 / ls -0.015em / 600
+  - `title-lg`: 1.125rem / lh 1.35 / 600
+  - `title-md`: 1rem / lh 1.4 / 600
+  - `body-lg`: 1.0625rem / lh 1.55 / 400
+  - `body-md`: 0.9375rem / lh 1.55 / 400
+  - `label-lg`: 0.9375rem / lh 1.3 / 600
+  - `label-md`: 0.875rem / lh 1.3 / 500
+  - `label-sm`: 0.75rem / lh 1.3 / 500
+  - `mono-sm`: 0.75rem / lh 1.3 / ls 0.04em / 600
+- Architectural Geometry & Borders:
+  - Centered `max-w-[1200px] mx-auto border-x border-dark-outline` full-height shell with sections divided by crisp `1px solid #36464C` horizontal/vertical grid lines.
+  - Sharp architectural corners (`rounded-sm`) for buttons, cards, badges, inputs; pill corners (`rounded-full`) strictly for nav bar container, sliding active indicator, header icon buttons, `Hello, [Name]` badge, status chips, and sidebar nav items.
+  - Fixed top-corner chamfered lime accents (`hidden xl:block fixed top-0 w-24 h-2.5 bg-primary z-40`):
+    - Left: `clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%)`
+    - Right: `clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%)`
+
+========================================================
+3. CUSTOM SVGS & MOTION SYSTEM (PRESERVE EXACTLY)
+========================================================
+1) **Circuit Shield Keyhole Brand Logo** (`viewBox="0 0 64 64"`, 30px desktop / 28px mobile):
+   - Outer circuit traces & terminal circles in `#7AD7DF` radiating left, right, top, and bottom from a central shield.
+   - Central shield path: `M32 16L43 20.5V30.5C43 38.5 38.2 44.8 32 47.5C25.8 44.8 21 38.5 21 30.5V20.5L32 16Z` filled `#1F3037` with `#E0FF91` 2.5px stroke.
+   - Keyhole inside: `#E0FF91` circle (`cx="32" cy="29" r="3.2"`) + trapezoid base (`M30.4 31.5H33.6L34.4 38H29.6L30.4 31.5Z`).
+
+2) **Cube ↔ Lock Morphing Dot-Matrix SVG** (`viewBox="0 0 180 180"`):
+   - Dashed outer orbit circle (`r="76"` or `r="78"`, `#36464C`, `stroke-dasharray="3 6"`) + 4 tiny ambient corner square dots (`4x4`, `#36464C`).
+   - Phase A (`.morph-cube`): Isometric outer hexagon wireframe (`#36464C`), inner animated dashed hexagon (`#E0FF91`, `stroke-dasharray="4 4"`, `.animate-dash-flow`), central pulsing `16x16` lime square (`.animate-node-pulse`), and 4 vertex `8x8` pulsing lime squares (alternating `.animate-node-pulse` and `.animate-node-pulse-delay`).
+   - Phase B (`.morph-lock`): Animated dashed padlock shackle (`#E0FF91`), inner solid shackle (`#36464C`), rounded body (`#1F3037/60` with `#36464C` border), inner dashed border (`#E0FF91`), glowing keyhole circle + vertical slot (`#E0FF91`), and 4 corner `8x8` pulsing lime nodes.
+   - Captions: `CUBE ↔ LOCK VERIFIED` (desktop hero) / `CUBE ↔ LOCK SECURITY HANDSHAKE` (loading screen).
+   - Sizes: `240x240` on Loading Screen, `204x204` on Desktop Hero, compact `56x56` simplified variant on Mobile Hero.
+
+3) **Exact CSS Keyframes & Transitions**:
+   - `cubeFloat`: `5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite`, translateY `0px` ↔ `-6px`.
+   - `dashFlow`: `3.2s linear infinite`, `stroke-dashoffset: -32`.
+   - `nodePulse`: `2.4s ease-in-out infinite` (delay variant `1.2s`), opacity `1 ↔ 0.45`, scale `1 ↔ 0.82` (`transform-box: fill-box; transform-origin: center`).
+   - `cubeToLockA` / `cubeToLockB`: `6.4s` (hero) / `5.6s` (loader) `cubic-bezier(0.22, 1, 0.36, 1) infinite` — smooth cross-fade + scale `1 ↔ 0.84` + gentle rotate `0deg ↔ ±12deg`.
+   - `fadeSlideUp`: `0.65s cubic-bezier(0.22, 1, 0.36, 1) both`, translateY `14px → 0`, applied via `.reveal-stagger` with delays `40ms / 110ms / 180ms / 250ms`.
+   - `.nav-pill-slider`: smooth sliding oval active indicator inside the top desktop nav pill (`transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1)`), tracking hover temporarily and snapping back to the active tab on `mouseleave`, recomputing on window resize.
+   - `.cta-arrow`: `240ms cubic-bezier(0.22, 1, 0.36, 1)`, shifts `translate(2px, -2px)` on `.group:hover`.
+   - Smooth view/tab transitions and drawer/modal fade+slide animations.
+   - Full `@media (prefers-reduced-motion: reduce)` disabling all keyframe animations and transitions cleanly.
+
+========================================================
+4. LOADING SCREEN (INITIAL INTRO + REPLAYABLE)
+========================================================
+Create a full-viewport (`fixed inset-0 z-50 bg-dark-surface`) architectural loading screen matching `max-w-[1200px] border-x border-dark-outline`:
+- Show on first visit per session (with an instant `Skip` button) AND replay anytime via the **`000% · Replay intro`** pill button in the Hero (or a `Replay 000%→100%` control inside the loader itself).
+- Top row: pulsing `#E0FF91` dot + uppercase mono `LOADING CONTENT...` on left; Circuit Shield logo + `JagrikONE` + `Replay 000%→100%` and `Skip` pill buttons on right.
+- Center: Floating `240x240` **Cube ↔ Lock Morphing SVG** + uppercase mono caption `CUBE ↔ LOCK SECURITY HANDSHAKE`.
+- Bottom row:
+  - Full-width `1px` `#36464C` progress track with `#E0FF91` animated bar filling from `0%` to `100%`.
+  - Left: `JAGRIKONE · CHECK · REPORT · FOLLOW UP` (`mono-sm`) + `"We never ask for your bank PIN, OTP, or card details."` (`body-md text-dark-muted`).
+  - Right: Giant `JetBrains Mono` bold counter (`text-primary tracking-widest`, ~`3.5rem–4rem`, `line-height: 1`, zero-padded `000%` → `100%`), incrementing smoothly every ~45ms, holding briefly at `100%`, then smoothly fading out (`opacity 0`, `350ms`) to reveal the app.
+
+========================================================
+5. NAVIGATION & MOBILE UI (EXACT RULES)
+========================================================
+- **Desktop Header (`sticky top-0 z-30 bg-dark-surface/95 backdrop-blur border-b border-dark-outline`, `h-16`)**:
+  - Left: Circuit Shield logo + `JagrikONE`.
+  - Center (`hidden lg:flex`): Oval pill container (`rounded-full bg-dark-card border border-dark-outline p-1`) with animated `.nav-pill-slider` (`bg-dark-elevated border border-primary/40`) across all **10 tabs**:
+    `Home` | `Check` | `Report` | `My Cases` | `Nearby Scams` | `Threat Map` | `Awareness` | `Procedure` | `Help` | `Profile`
+  - Right: Language pill button (`globe` icon + current code e.g. `EN`), subtle Emergency red `1930` quick-icon/pill on inner screens, and Profile circular icon button.
+- **Mobile UI (`< lg`) — STRICTLY SINGLE TOP BAR, NO BOTTOM NAV BAR**:
+  - Sticky top bar (`py-3 px-5`): Logo + `JagrikONE` on left; compact `EN` pill + Profile icon circle + lime-bordered hamburger menu circle (`border-primary/50 text-primary`) on right.
+  - **Never render a fixed bottom navigation bar.**
+  - Tapping the hamburger button opens a smooth **right-side slide-out drawer** (`w-72 max-w-[82vw] h-full bg-dark-card border-l border-dark-outline`) with backdrop overlay, `NAVIGATION` mono header, close button, and pill-shaped links with `Material Symbols Outlined` icons for all 10 tabs (active tab styled `bg-dark-elevated border border-primary/40 text-primary`) plus a quick red `Dial 1930 Emergency` row and subtle independent civic-tech disclaimer.
+- **Always-Available Controls** (accessible from every screen without leaving flow):
+  - Language switcher modal (12 Indian languages with search box, RTL support for Urdu `اردو`: English, हिंदी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, ଓଡ଼ିଆ, اردو; full EN + HI live translations, remaining languages preview-labeled, and **critical terms `1930`, `NCRP`, `Chakshu`, `TRAI`, `RBI`, `SEBI` always kept fixed & untranslated**).
+  - Voice input button (Web Speech API `SpeechRecognition` with graceful unsupported-browser notice) inside Check, Report, and Help.
+  - Emergency `1930` access (prominent Critical red hero panel on Home + sticky/accessible red emergency trigger on inner views).
+
+========================================================
+6. ALL 10 TABS & COMPLETE PITCH-DECK FUNCTIONALITY
+========================================================
+
+### TAB 1: `Home` (Preserve exact Stitch desktop & mobile layout)
+- **Hero Split Grid (`lg:grid-cols-12`)**:
+  - Left (`lg:col-span-8`):
+    - Pill row (stagger revealed):
+      1. **`Hello, Aarav Sharma`** pill (glowing `#E0FF91` dot, `bg-dark-elevated border border-primary/45`, dynamically displays user's profile name/alias or `"Hello, Citizen"`, clickable → Profile).
+      2. **`CHECK · REPORT · FOLLOW UP`** lock badge pill (`bg-dark-card border border-dark-outline`).
+      3. **`000% · Replay intro`** pill button (`text-primary`, replays loading screen).
+    - Headline: `"Got a suspicious call, link or message?"`
+    - Subtext: `"Paste a message, link, or screenshot. JagrikONE checks for scam patterns in plain language before you click or pay."`
+    - CTAs: Primary lime **`Check it now ↗`** (opens `Check` tab) + secondary **`Our procedure`** (scrolls/opens `Procedure`).
+    - Right of hero copy: Floating `204x204` **Cube ↔ Lock Morphing SVG** (`CUBE ↔ LOCK VERIFIED`) on desktop (`sm:flex`), compact `56x56` version top-right on mobile.
+  - Right (`lg:col-span-4`): Full-height **Critical Red Emergency Panel** (`bg-danger-surface text-on-danger-surface border-danger`):
+    - `CRITICAL` badge + `emergency` icon
+    - `"Already lost money?"` — `"Get emergency help immediately. Dial 1930 from your phone and freeze your bank transaction."`
+    - **`Open emergency guide ↗`** (opens static zero-AI full-screen red emergency modal).
+  - On Mobile: Full-width vertical stack — Hero → lime full-width `Check it now ↗` → red `CRITICAL · DIAL 1930` banner → 3-column icon grid (`Check`, `Report`, `My cases`) → `OUR PROCEDURE` 4 stacked cards (`01`–`04`) → `SCAM OF THE WEEK` card → `Scams near you` card (`CORROBORATED` green badge).
+- **3-Column Architectural Quick Actions Strip** (`01 / VERIFY Check`, `02 / ESCALATE Report`, `03 / TRACK My cases`).
+- **Capabilities Section**: `"Everything between a scary message and a clear next step"` with 3 divided columns (`01 · DETECT Plain-language verdict`, `02 · INVESTIGATE 6-stage follow-up ladder`, `03 · RESPOND Nothing sent without you`).
+- **Interactive "How It Works" Step Switcher**: 4 clickable rows (`01 Paste a link, SMS, or QR`, `02 Review plain-language signals`, `03 Check corroborated reports`, `04 Decide, report, and follow up`) updating the right inspector card with badge, title, description, and example verdict card (e.g., `"Your electricity will be cut tonight. Pay now at pay-bill-now.xyz"` → `LIKELY SCAM`).
+- **Community Intelligence 2-Column Strip**: `Scam of the week` (`Fake electricity cut-off SMS`) + `Scams near you` (`CORROBORATED` green pill, `18 independent reports...` clearly noted as illustrative, link to Nearby Scams & Threat Map).
+- **Bottom CTA Bar**: `"Check first. Protect your family."` + `"Check it now ↗"` + `"Ask Help Assistant"`.
+
+### TAB 2: `Check` ("Is this suspicious?" — Pillar 2)
+- Input mode selector: **Message / Text**, **Link (URL)**, **Screenshot Upload**, **QR Code** (decode image via canvas/`jsqr` or simulated camera/photo scan fallback with explicit explanation).
+- Optional 1-line context input (e.g., `"they asked for my OTP"`) + voice input mic button.
+- Screenshot privacy feature: Auto-blur / redaction overlay toggle previewing masked names, account numbers, UPI IDs & OTPs with notice of what is stored and a one-click Delete upload button.
+- Link safety notice: Explicitly notes links are analyzed server-side (reputation check, domain-age signal, lookalike detection e.g. fake bank KYC domain), never opened in the user's browser.
+- Output card (target: a few seconds with animated scan progress using the Cube ↔ Lock visual):
+  - Verdict badge: **`Likely safe`** (green), **`Suspicious`** (amber/lime-warn), **`Likely scam`** (red), or **`I cannot be sure`** (honest uncertainty — when signals are mixed, ALWAYS lean toward `Suspicious`, never false `safe`).
+  - Plain-language **Reasons** bullet list.
+  - **Community match** box (`"N people near you reported a similar message"` when matched).
+  - **"What to do now"** box (2–3 calm, ordered actions).
+  - Actions: **`Save as case & report`** (pre-fills Report tab — never auto-submits), **`Ask Help Assistant`**, **`Share warning with family`**.
+- **Sample Quick-Test Chips**: Electricity cut-off SMS, Fake bank KYC link, Digital arrest threat, Benign delivery OTP reminder.
+- **"Scam Call in Progress" Mode** (toggleable calm, big-button full-focus checklist while caller is still on the line):
+  - Note: clearly states a web page cannot listen to a call.
+  - Giant checkboxes/taps: Do NOT share OTP, PIN or password • Do NOT install apps or share screen • Real banks/police NEVER arrest over video calls • Hang up & call back official number on your card/website • Big red **`I already shared something / lost money → Emergency 1930`**.
+- Awards `+5 Jagrik Points` (capped 3/day) and progresses `First Alert` / `Sharp Eye` badges.
+
+### TAB 3: `Report` (AI Incident Assistant, Severity Engine & Routing — Pillar 2)
+- Plain-language structured intake wizard (with voice input & optional pre-fill from `Check`):
+  - What happened? (text/voice description + category hints)
+  - Contact method (Phone call, SMS, WhatsApp, Email, Social media, Website/QR)
+  - Was money lost? (Yes / No + approximate range, never forcing exact bank details)
+  - When did it happen? (Under 1 hour — Golden Hour / Today / This week / Earlier)
+  - Did you share an OTP, PIN, password, or install a remote-access app? (Yes / No)
+  - Is an elderly or vulnerable person affected? (Yes / No)
+- **Severity Engine** (runs deterministically, explains *reason*, NOT a bare numeric score):
+  - **`CRITICAL`**: Money lost recently / golden hour → **EMERGENCY BYPASS** immediately opens the full-screen red `1930` panel before anything else.
+  - **`HIGH`**: Credentials/access/remote-access app exposed → prepare & guide same-day submission.
+  - **`MEDIUM`**: Suspicious attempt with partial exposure → Chakshu/suitable route with prepared draft.
+  - **`LOW`**: Attempt only, nothing shared → educational advice + optional anonymized community intel log.
+- **Configurable Authority Routing Rules Table** (`src/data/authorityRoutes.ts`, with `lastVerified` date & maintenance note — NOT hard-coded in UI copy):
+  - Online financial fraud (UPI, card, net banking) → **`1930` + `NCRP`** + inform bank immediately
+  - Suspicious call/SMS/WhatsApp, no loss → **`Chakshu` (Sanchar Saathi, DoT)** (optional NCRP)
+  - Unwanted promotional calls/messages → **`TRAI` DND route**
+  - Bank/payment provider dispute → **Bank first, then `RBI` Integrated Ombudsman**
+  - Investment/trading/stock-market fraud → **`SEBI` + `NCRP`** if money lost
+  - Hacked/impersonated social media → **Platform reporting + `NCRP`**
+  - Lost phone / SIM misuse → **`Sanchar Saathi` blocking/verify** + police if needed
+- **Prepared Complaint Draft & Citizen Approval Gate**:
+  - Clean structured summary + evidence checklist + copy/download text.
+  - Explicit **"Will / Will Not"** reassurance (never submits without citizen approval, never decides guilt, never guarantees outcomes).
+  - Step to open official portal link, mark **`Submitted`**, and record **Official Acknowledgement Number** (creating the case in `My Cases` and awarding `+20` pts + `+10` ack bonus).
+  - Optional opt-in checkbox to contribute a **redacted, area-level version** to community intelligence.
+
+### TAB 4: `My Cases` (Accountability, 6-Stage Ladder & Evidence Vault — Pillar 3)
+- Case list with severity badges, live clock elapsed since filing, and **6 neutral Case Statuses** (never assuming authority bad faith):
+  `Awaiting citizen action` | `Submitted` | `Acknowledgement recorded` | `Response received` | `Escalation available` | `Resolved / Closed`
+- Pre-seeded illustrative demo case (**Ravi — Bank KYC Impersonation**, clearly labeled `"Illustrative demo case"` with Day 0 → Day 30 timeline) plus any cases the user creates.
+- **Six-Stage Case-Aware Escalation Ladder** (visual step diagram adapting labels by case type; hides non-applicable stages; platform milestones clearly marked NOT statutory deadlines):
+  1. `Initial report` (Within 24 hrs; immediate if Critical) — Citizen submits
+  2. `Gentle reminder` (3–4 days, no response) — Polite follow-up draft + portal status link; pauses if response recorded
+  3. `Senior officer escalation` (1 week, no response) — Supervisory/nodal officer route + prepared escalation letter with full history (links official grievance page if regional contact unverified)
+  4. `Public accountability` (2 weeks, unresolved) — Factual, redacted preview (names institutions, NEVER individuals; hides personal data) with explicit **`Approve` / `Edit` / `Decline`** controls; removed/updated when resolved
+  5. `RTI draft (your choice)` (3 weeks, unresolved) — Filled draft under RTI Act, 2005 with explicit **"Honest limits"** notice (obtains *information*, doesn't compel investigation; private banks mostly exempt); citizen decides to file
+  6. `Legal aid & pro-bono help` (1 month, unresolved) — Clean exportable case file + Phase-3 legal-aid partner options placeholder + honest disclaimer (no legal advice)
+- Controls: **`Record response`** (pauses next stage), **`Mark Resolved / Closed`** (stops ladder), **`Export Case File (PDF / Print)`**.
+- **Evidence Vault**: Upload/view timestamped screenshots, receipts & logs (simulated private bucket with auto-redaction badge and per-file Delete), **Golden-Hour Guide** checklist, and **Post-Scam Recovery Checklist**.
+
+### TAB 5: `Nearby Scams` (Redacted Community Feed — Pillars 1 & 4)
+- Filter bar (Scam type, contact method, area/pincode, verification level).
+- Structured, **non-free-text accusation** cards showing:
+  - Scam type, contact method, what was asked for, loss range (e.g. `No loss` / `₹1k–₹10k`), **coarse area/pincode only** (never exact addresses).
+  - Phone numbers / links displayed **ONLY when `independentReports >= 3`**, phrased purely as counts (e.g., `"Reported by 7 people in 14 days"`). **NEVER label any number or person `"scammer"` or `"fraudster"`** — explain caller IDs can be spoofed.
+  - Verification badge (`Unverified community report` / `Corroborated pattern` / `Officially confirmed incident`).
+  - Buttons: **`This happened to me too`** (increments corroboration, +5 pts capped), **`Report on Chakshu`**, **`Call 1930`** (if money lost), and **`Dispute / Takedown`** modal for anyone contesting a listed number.
+  - Explicit note: `"Crowd reports never auto-blacklist anything. Blocking decisions belong to authorities."`
+
+### TAB 6: `Threat Map` (Community Intelligence — Pillar 1)
+- Interactive dark-themed map (Leaflet + OpenStreetMap with `#19272D` styling + clean interactive SVG fallback) showing coarse area/pincode regions only (NO exact addresses/PII).
+- **3 Toggleable Layers**:
+  1. `Threat density` (where reports cluster)
+  2. `Threat velocity` (categories growing unusually fast, e.g. Fake KYC calls doubling WoW)
+  3. `Threat similarity` (clustered similar scripts/numbers/links indicating possible coordinated campaigns)
+- Clicking a cluster opens a crisp architectural side panel showing:
+  - Verification badge (`Unverified` / `Corroborated` / `Officially confirmed`)
+  - **5-input Confidence Breakdown** (independent reports, description similarity, recency, supporting evidence, authority confirmation)
+  - Plain-language summary + `"Check a similar message"` + `"Report incident"` CTAs.
+
+### TAB 7: `Awareness` (Prevention Hub — Pillar 4)
+- **Scam of the Week**: Shareable single-card explainer (`Fake electricity cut-off SMS`) with Copy/WhatsApp share text button (+5 pts capped).
+- **Scam Script Library**: Filterable anonymised scripts covering all 9 categories (`Fake bank KYC`, `Digital arrest`, `Task & job scams`, `Fake electricity-bill SMS`, `Prize & lottery`, `Fake customer-care numbers`, `QR-code payment tricks`, `Investment schemes`, `Loan-app harassment`). Each card shows: *How it works*, *Red flags*, *What to do*, *Where to report*, last-reviewed date & source link, plus **`Check a message`** and **`Ask assistant`** buttons.
+- **7 Golden Rules** callout card (verbatim from pitch deck: never share OTP/PIN/CVV/password; no video-call arrests; pause against urgency; never install apps/screen share; don't tap unexpected links; hang up & call back official number; call `1930` if money lost).
+- **Latest Alerts** (Cyber Safety Feed from corroborated community patterns & advisories).
+- **Interactive Quick Quizzes** (2-min "Would you spot this?" scenario quizzes with instant explanations, score tracking, passing at `80%+` awards `+10 pts` and advances `Scam Spotter` badge).
+- **For Families & Groups**: Senior-friendly summary guide, Family-circle share trigger, printable society/college awareness poster preview.
+
+### TAB 8: `Procedure` (Our Procedure & Accountability Architecture)
+- Dedicated view matching the `Procedure` tab in the Stitch top bar:
+  - The 3 core promises (`01 Check`, `02 Report`, `03 Follow up`) and 4 interconnected Pillars loop diagram.
+  - Full 8-step End-to-End Citizen Journey table (`Describe → Analyse → Ask → Score → Route → Report → Track → Protect`).
+  - Interactive 6-Stage Escalation Ladder showcase (`01`–`06` stair-step bar visual with timing chips).
+  - 5 Design Principles (`Citizen in control`, `Explain, do not just decide`, `Honest uncertainty`, `Privacy by default`, `Independent & transparent`).
+  - Outcome metrics / Transparency Report preview (clearly marked as planned framework targets, no fabricated live stats).
+  - Honest Roadmap (`Phase 1 Core MVP` / `Phase 2 Intelligence` / `Phase 3 Ecosystem`) & Disclaimer.
+
+### TAB 9: `Help` (Grounded Help Chatbot — Pillars 2 & 4)
+- Conversational assistant with voice input & clear-history button (minimal logging, anonymous friendly).
+- **3 Jobs**:
+  1. **Navigation**: Deep-link action buttons rendered inline (e.g., `"Where do I report a fake SMS?"` → renders `[Open Report (SMS)]`, `[Open Checker]`, `[Show Nearby Scams]`).
+  2. **Common Questions**: Answers exclusively from vetted local KB (Awareness library, FAQs, 7 Golden Rules, official route docs) with clickable source links. Admits `"I do not know"` when outside KB and logs the unanswered question for review.
+  3. **Awareness Support**: Explains scams conversationally (e.g. `"Explain digital arrest scams like I'm 60"`) and can launch a quick quiz.
+- **Hard Guardrails (MUST enforce in client logic)**:
+  - **Emergency hand-off**: Phrases like `"I just transferred money"`, `"money deducted"`, `"lost money"`, `"they have my OTP"`, `"shared my PIN"` immediately open the **static red `1930` Emergency Panel** BEFORE any chat reply.
+  - **Secret blocker**: Detects OTP/PIN/card-number/password-like patterns, refuses to store them, scrubs them from chat state, and warns the user immediately.
+  - **No legal/financial advice** disclaimer.
+  - Differentiates itself from the reporting Incident Assistant with one-tap hand-off.
+
+### TAB 10: `Profile` (Private Home, Levels, Badges & Settings — Pillar 4)
+- **Citizen Sentinel Status Hero Card** (adapted to Stitch `#1F3037` / `#263B43` / `#E0FF91` / `#2E9E6B` palette, mirroring the pitch deck's layout):
+  - Status eyebrow (`CYBER SENTINEL STATUS` + coarse area e.g. `Central Delhi (area level only)`)
+  - Title: `Alert Citizen (Level 2)` (dynamic from points)
+  - Stats: `120` Jagrik Points (illustrative starting state, live-updating) | `3 / 10` Badges Earned
+  - Level progression bar (`#E0FF91` fill) toward next tier (`Cyber Sentinel`, 300 pts)
+- **5 Levels**:
+  - L1 `Aware Citizen` (`0` pts)
+  - L2 `Alert Citizen` (`100` pts)
+  - L3 `Cyber Sentinel` (`300` pts)
+  - L4 `Community Guardian` (`700` pts)
+  - L5 `Jagrik Champion` (`1,500` pts)
+- **All 10 Cyber Safety Badges Grid** (`FA` First Alert, `SE` Sharp Eye, `FR` First Report, `EK` Evidence Keeper, `PS` Pattern Spotter, `NV` Neighbourhood Voice, `FT` Follow-Through, `AA` Awareness Ally, `SS` Scam Spotter, `FP` Family Protector) with `UNLOCKED`/`LOCKED` chip, progress bar (`e.g. 3 / 5 checks`), and hover tooltip showing encouraging protective behaviour.
+- **Anti-Gaming & Integrity Notice**: Rewards protective actions ONLY — NEVER rewards losing money, NEVER labels anyone "victim", daily caps enforced, NO moderation power from points, NO cash rewards, private by default (opt-in public display).
+- **Settings Sections**:
+  - `My Cases` summary links
+  - `Account` (Phone OTP / Email / Google stub, alias updating the **`Hello, [Name]`** hero pill, coarse area locality)
+  - `Language & Accessibility`: **Senior Mode toggle** (immediately increases base font scale, simplifies clutter, shows one big `"I think I'm being scammed"` button on Home!) + Voice input toggle
+  - `Family Circle` (add consent-based members, share alerts, forward suspicious message for second opinion)
+  - `Notifications` (local scam alerts, ladder reminders, quiet hours; critical alerts always bypass)
+  - `Privacy & Data` (export JSON data, delete evidence files, clear chatbot history, community-sharing consent toggle)
+
+========================================================
+7. STATIC RED EMERGENCY PANEL (`1930` — ZERO AI DEPENDENCY)
+========================================================
+Accessible from Home's red hero card, mobile red banner, header emergency button, Help emergency hand-off, and Report `CRITICAL` severity bypass:
+- Full-screen calm, high-contrast panel (`bg-danger-surface text-on-danger-surface border-2 border-danger`).
+- Giant tap-to-call button: **`Call 1930 Now`** (`href="tel:1930"`).
+- Official link button: **`Open NCRP Portal`** (`https://cybercrime.gov.in`, clearly labeled as external government portal).
+- Interactive **Golden-Hour Checklist** (check off as completed):
+  1. Call `1930` immediately (especially within the first hour)
+  2. Contact your bank/UPI app to freeze or flag the transaction
+  3. Change banking, email, and UPI passwords/PINs (from a clean device)
+  4. Uninstall any remote-access app (AnyDesk, TeamViewer, etc.)
+  5. Save screenshots, transaction IDs, call logs & timestamps (without posting publicly)
+- Quick button: **`Prepare Case Record in JagrikONE`**.
+- **Works even if AI/network is completely disabled.**
+
+========================================================
+8. HONESTY, SAFETY & QUALITY CHECKLIST
+========================================================
+- Clear footer & About notice: `"JagrikONE is an independent civic-tech initiative by Team Heisenbug. It is not a government portal and is not affiliated with any authority. Routes, numbers and legal references are illustrative and must be verified against official sources before use. Nothing here is legal advice."`
+- Never use government emblems or imply "Official Portal".
+- Never display exact addresses, raw phone numbers under 3 reports, or criminal labels (`"scammer"`, `"fraudster"`).
+- Never use bare alarming risk numbers (`"87/100"`) — always plain-language level + reason.
+- Label all seeded demo cases, map clusters, and counts clearly as illustrative.
+- Ensure keyboard accessibility, `aria-label`s, crisp contrast (`#FFFFFF` / `#ACB9BC` on `#19272D`), responsive desktop/tablet/mobile layouts, and zero console errors.

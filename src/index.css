@@ -1,0 +1,382 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Runtime Theme Variables: Dark Default (exact Cordon Style) + Architectural Light Mode */
+:root,
+[data-theme="dark"] {
+  --bg-surface: #19272D;
+  --bg-card: #1F3037;
+  --bg-elevated: #263B43;
+  --border-outline: #36464C;
+  --text-main: #FFFFFF;
+  --text-muted: #ACB9BC;
+  --accent: #E0FF91;
+  --accent-soft: #C8E878;
+  --accent-text: #E0FF91;
+  --on-accent: #19272D;
+  --danger: #E5442C;
+  --on-danger: #06151A;
+  --danger-surface: #2E1414;
+  --on-danger-surface: #FFDAD6;
+  --safe: #2E9E6B;
+  --on-safe: #06151A;
+  --safe-surface: #122D24;
+  --on-safe-surface: #C2F0D8;
+  --warn: #F2C94C;
+  --warn-surface: #2E2814;
+  --on-warn-surface: #FFF0BF;
+  --circuit-cyan: #7AD7DF;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-surface: #F2F5F6;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #E6ECEE;
+  --border-outline: #C8D4D8;
+  --text-main: #122026;
+  --text-muted: #4C6067;
+  --accent: #C9EE6E;
+  --accent-soft: #B9E059;
+  --accent-text: #3A5A00;
+  --on-accent: #122026;
+  --danger: #D1341F;
+  --on-danger: #FFFFFF;
+  --danger-surface: #FDECE9;
+  --on-danger-surface: #69130A;
+  --safe: #1F7A52;
+  --on-safe: #FFFFFF;
+  --safe-surface: #E7F5EE;
+  --on-safe-surface: #0E422B;
+  --warn: #946200;
+  --warn-surface: #FEF5DA;
+  --on-warn-surface: #523600;
+  --circuit-cyan: #0F6F7A;
+  color-scheme: light;
+}
+
+@theme inline {
+  /* Dynamic theme-mapped Stitch ("Cordon Style") Colors */
+  --color-dark-surface: var(--bg-surface);
+  --color-dark-on-surface: var(--text-main);
+  --color-dark-card: var(--bg-card);
+  --color-dark-on-card: var(--text-main);
+  --color-dark-elevated: var(--bg-elevated);
+  --color-dark-on-elevated: var(--text-main);
+  --color-dark-muted: var(--text-muted);
+  --color-dark-outline: var(--border-outline);
+  --color-primary: var(--accent);
+  --color-on-primary: var(--on-accent);
+  --color-lime-soft: var(--accent-soft);
+  --color-on-lime-soft: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-on-danger-surface: var(--on-danger-surface);
+  --color-safe: var(--safe);
+  --color-on-safe: var(--on-safe);
+  --color-safe-surface: var(--safe-surface);
+  --color-on-safe-surface: var(--on-safe-surface);
+  --color-warn: var(--warn);
+  --color-warn-surface: var(--warn-surface);
+  --color-on-warn-surface: var(--on-warn-surface);
+  --color-circuit-cyan: var(--circuit-cyan);
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-label: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Exact Type Scale */
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.12;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 600;
+
+  --text-headline-lg: 2rem;
+  --text-headline-lg--line-height: 1.2;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-lg-mobile: 1.625rem;
+  --text-headline-lg-mobile--line-height: 1.2;
+  --text-headline-lg-mobile--letter-spacing: -0.02em;
+  --text-headline-lg-mobile--font-weight: 600;
+
+  --text-headline-md: 1.375rem;
+  --text-headline-md--line-height: 1.28;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.35;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.4;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.55;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 0.9375rem;
+  --text-body-md--line-height: 1.55;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 0.9375rem;
+  --text-label-lg--line-height: 1.3;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 0.875rem;
+  --text-label-md--line-height: 1.3;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1.3;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1.3;
+  --text-mono-sm--letter-spacing: 0.04em;
+  --text-mono-sm--font-weight: 600;
+
+  /* Exact Spacing Tokens */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-page-margin: 20px;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  html.senior-mode {
+    font-size: 118.75%;
+  }
+
+  body {
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    overflow-x: clip;
+    width: 100%;
+    min-height: 100dvh;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+}
+
+/* AAA contrast safeguard in Light Mode: keep lime fills for buttons (`bg-primary text-on-primary`),
+   while darkening lime text & accent hairline borders so they remain crisp on white/paper surfaces. */
+[data-theme="light"] .text-primary,
+[data-theme="light"] .hover\:text-primary:hover,
+[data-theme="light"] .group:hover .group-hover\:text-primary {
+  color: var(--accent-text) !important;
+}
+[data-theme="light"] .text-primary\/85,
+[data-theme="light"] .text-primary\/90 {
+  color: var(--accent-text) !important;
+}
+[data-theme="light"] .border-primary,
+[data-theme="light"] .hover\:border-primary:hover,
+[data-theme="light"] .focus\:border-primary:focus {
+  border-color: var(--accent-text) !important;
+}
+[data-theme="light"] .border-primary\/30,
+[data-theme="light"] .border-primary\/40,
+[data-theme="light"] .border-primary\/45,
+[data-theme="light"] .border-primary\/50,
+[data-theme="light"] .border-primary\/60,
+[data-theme="light"] .border-primary\/70,
+[data-theme="light"] .hover\:border-primary\/50:hover,
+[data-theme="light"] .hover\:border-primary\/60:hover,
+[data-theme="light"] .hover\:border-primary\/70:hover {
+  border-color: rgba(58, 90, 0, 0.48) !important;
+}
+[data-theme="light"] .ring-primary,
+[data-theme="light"] .focus-visible\:ring-primary:focus-visible {
+  --tw-ring-color: var(--accent-text) !important;
+}
+[data-theme="light"] .bg-primary\/15,
+[data-theme="light"] .bg-primary\/10 {
+  background-color: rgba(58, 90, 0, 0.1) !important;
+}
+[data-theme="light"] .text-\[\#E0FF91\] {
+  color: var(--accent-text) !important;
+}
+[data-theme="light"] .border-\[\#E0FF91\] {
+  border-color: var(--accent-text) !important;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  user-select: none;
+}
+
+/* Architectural Motion System (Outside Tailwind @layer so Vite never strips them) */
+@keyframes cubeFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes dashFlow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -32; }
+}
+@keyframes nodePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes drawerSlideIn {
+  from { opacity: 0.4; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes modalFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-cube-float {
+  will-change: transform;
+  animation: cubeFloat 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.animate-dash-flow {
+  animation: dashFlow 3.2s linear infinite;
+}
+.animate-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodePulse 2.4s ease-in-out infinite;
+}
+.animate-node-pulse-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodePulse 2.4s ease-in-out 1.2s infinite;
+}
+
+.reveal-stagger > * {
+  animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.reveal-stagger > *:nth-child(1) { animation-delay: 40ms; }
+.reveal-stagger > *:nth-child(2) { animation-delay: 110ms; }
+.reveal-stagger > *:nth-child(3) { animation-delay: 180ms; }
+.reveal-stagger > *:nth-child(4) { animation-delay: 250ms; }
+
+.view-enter {
+  animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.drawer-enter {
+  will-change: transform, opacity;
+  animation: drawerSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.modal-enter {
+  will-change: transform, opacity;
+  animation: modalFadeIn 200ms ease-out both;
+}
+.backdrop-enter {
+  animation: backdropFadeIn 180ms ease-out both;
+}
+
+.nav-pill-slider {
+  will-change: transform, width;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta-arrow {
+  display: inline-block;
+  will-change: transform;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .cta-arrow,
+.group\/btn:hover .cta-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Architectural Leaflet Overrides (theme-aware) */
+.jagrik-leaflet .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(175deg) brightness(0.68) contrast(1.05) saturate(0.45);
+}
+[data-theme="light"] .jagrik-leaflet .leaflet-tile-pane {
+  filter: saturate(0.7) contrast(1.02);
+}
+.jagrik-leaflet .leaflet-control-zoom a {
+  background: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-outline) !important;
+  border-radius: 2px !important;
+}
+.jagrik-leaflet .leaflet-control-zoom a:hover {
+  background: var(--bg-elevated) !important;
+  color: var(--accent-text) !important;
+}
+.jagrik-leaflet .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent) !important;
+  color: var(--text-muted) !important;
+  font-size: 10px !important;
+}
+.jagrik-leaflet .leaflet-control-attribution a {
+  color: var(--accent-text) !important;
+}
+.leaflet-container {
+  background: var(--bg-surface) !important;
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+}
+
+@media print {
+  header, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cube-float,
+  .animate-dash-flow,
+  .animate-node-pulse,
+  .animate-node-pulse-delay,
+  .reveal-stagger > *,
+  .view-enter,
+  .drawer-enter,
+  .modal-enter,
+  .backdrop-enter {
+    animation: none !important;
+  }
+  .nav-pill-slider,
+  .cta-arrow {
+    transition: none !important;
+  }
+}

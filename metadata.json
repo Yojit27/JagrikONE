@@ -1,0 +1,6 @@
+{
+  "name": "JagrikONE",
+  "description": "Check. Report. Follow up. An independent civic-tech AI-powered cyber safety platform by Team Heisenbug.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

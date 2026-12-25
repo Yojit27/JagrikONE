@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading — JagrikONE (Cordon Style)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'dark-surface': '#19272D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-card': '#1F3037',
+        'dark-on-card': '#FFFFFF',
+        'dark-elevated': '#263B43',
+        'dark-on-elevated': '#FFFFFF',
+        'dark-muted': '#ACB9BC',
+        'dark-outline': '#36464C',
+        primary: '#E0FF91',
+        'on-primary': '#19272D',
+        'lime-soft': '#C8E878',
+        'on-lime-soft': '#19272D',
+        danger: '#E5442C',
+        'on-danger': '#06151A',
+        'danger-surface': '#2E1414',
+        'on-danger-surface': '#FFDAD6',
+        safe: '#2E9E6B',
+        'on-safe': '#06151A',
+        'safe-surface': '#122D24',
+        'on-safe-surface': '#C2F0D8',
+      },
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+        headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+        title: ['"Plus Jakarta Sans"', 'sans-serif'],
+        body: ['"Plus Jakarta Sans"', 'sans-serif'],
+        label: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['2.75rem', { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['1.625rem', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['1.375rem', { lineHeight: '1.28', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-lg': ['1.125rem', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['1rem', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['1.0625rem', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['0.9375rem', { lineHeight: '1.55', fontWeight: '400' }],
+        'label-lg': ['0.9375rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'label-md': ['0.875rem', { lineHeight: '1.3', fontWeight: '500' }],
+        'label-sm': ['0.75rem', { lineHeight: '1.3', fontWeight: '500' }],
+        'mono-sm': ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.04em', fontWeight: '600' }],
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '20px',
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes cubeFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes dashFlow { to { stroke-dashoffset: -32; } }
+    @keyframes nodePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+    @keyframes cubeToLockA {
+      0%, 36% { opacity: 1; transform: scale(1) rotate(0deg); }
+      46%, 86% { opacity: 0; transform: scale(0.84) rotate(12deg); }
+      96%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes cubeToLockB {
+      0%, 36% { opacity: 0; transform: scale(0.84) rotate(-12deg); }
+      46%, 86% { opacity: 1; transform: scale(1) rotate(0deg); }
+      96%, 100% { opacity: 0; transform: scale(0.84) rotate(-12deg); }
+    }
+    .animate-cube-float { animation: cubeFloat 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .animate-dash-flow { animation: dashFlow 3.2s linear infinite; }
+    .animate-node-pulse { transform-box: fill-box; transform-origin: center; animation: nodePulse 2.4s ease-in-out infinite; }
+    .animate-node-pulse-delay { transform-box: fill-box; transform-origin: center; animation: nodePulse 2.4s ease-in-out 1.2s infinite; }
+    .morph-cube { transform-box: fill-box; transform-origin: center; animation: cubeToLockA 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .morph-lock { transform-box: fill-box; transform-origin: center; animation: cubeToLockB 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-cube-float, .animate-dash-flow, .animate-node-pulse, .animate-node-pulse-delay, .morph-cube, .morph-lock { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Cordon-style Chamfered Lime Corner Accents -->
+    <div aria-hidden="true" class="hidden xl:block fixed top-0 left-0 w-24 h-2.5 bg-primary z-40" style="clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);"></div>
+    <div aria-hidden="true" class="hidden xl:block fixed top-0 right-0 w-24 h-2.5 bg-primary z-40" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%);"></div>
+
+    <main class="max-w-[1200px] w-full mx-auto border-x border-dark-outline flex-1 flex flex-col justify-between p-gutter-xl">
+      <!-- Top Row -->
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          <span class="font-mono text-mono-sm text-primary uppercase tracking-wider">Loading Content...</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2">
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <g stroke="#7AD7DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M32 16V8"></path><path d="M32 47.5V56"></path>
+                <path d="M26 18V12H16"></path><path d="M21 24H12V18"></path><path d="M21 32H10"></path><path d="M22 38H12V44"></path><path d="M26 44V51H16"></path>
+                <path d="M38 18V12H48"></path><path d="M43 24H52V18"></path><path d="M43 32H54"></path><path d="M42 38H52V44"></path><path d="M38 44V51H48"></path>
+              </g>
+              <g fill="#7AD7DF">
+                <circle cx="32" cy="6" r="2.3"></circle><circle cx="32" cy="58" r="2.3"></circle>
+                <circle cx="14" cy="12" r="2.3"></circle><circle cx="12" cy="16" r="2.3"></circle><circle cx="8" cy="32" r="2.3"></circle><circle cx="12" cy="46" r="2.3"></circle><circle cx="14" cy="51" r="2.3"></circle>
+                <circle cx="50" cy="12" r="2.3"></circle><circle cx="52" cy="16" r="2.3"></circle><circle cx="56" cy="32" r="2.3"></circle><circle cx="52" cy="46" r="2.3"></circle><circle cx="50" cy="51" r="2.3"></circle>
+              </g>
+              <path d="M32 16L43 20.5V30.5C43 38.5 38.2 44.8 32 47.5C25.8 44.8 21 38.5 21 30.5V20.5L32 16Z" fill="#1F3037" stroke="#E0FF91" stroke-width="2.5" stroke-linejoin="round"></path>
+              <circle cx="32" cy="29" r="3.2" fill="#E0FF91"></circle>
+              <path d="M30.4 31.5H33.6L34.4 38H29.6L30.4 31.5Z" fill="#E0FF91"></path>
+            </svg>
+            <span class="font-headline text-title-md text-dark-on-surface">JagrikONE</span>
+          </div>
+          <button type="button" onclick="replayCounter()" class="px-3.5 py-1.5 rounded-full bg-dark-card border border-dark-outline font-mono text-mono-sm text-dark-muted hover:text-primary hover:border-primary transition-colors duration-200">Replay 000%→100%</button>
+        </div>
+      </div>
+
+      <!-- Center Cube <-> Lock Morphing Animation -->
+      <div class="flex flex-col items-center justify-center gap-gutter-md py-gutter-xl">
+        <div class="animate-cube-float" aria-hidden="true">
+          <svg width="240" height="240" viewBox="0 0 180 180" fill="none">
+            <rect x="18" y="32" width="4" height="4" fill="#36464C"></rect>
+            <rect x="158" y="38" width="4" height="4" fill="#36464C"></rect>
+            <rect x="150" y="144" width="4" height="4" fill="#36464C"></rect>
+            <rect x="24" y="138" width="4" height="4" fill="#36464C"></rect>
+            <circle cx="90" cy="90" r="78" stroke="#36464C" stroke-width="1" stroke-dasharray="3 6"></circle>
+
+            <g class="morph-cube">
+              <path d="M90 20L150 55V125L90 160L30 125V55L90 20Z" stroke="#36464C" stroke-width="1.5"></path>
+              <path d="M90 20V90M90 90L150 55M90 90L30 55M90 90V160" stroke="#36464C" stroke-width="1.5"></path>
+              <path d="M90 38L134 64V116L90 142L46 116V64L90 38Z" stroke="#E0FF91" stroke-width="2" stroke-dasharray="4 4" class="animate-dash-flow"></path>
+              <rect x="82" y="82" width="16" height="16" fill="#E0FF91" class="animate-node-pulse"></rect>
+              <rect x="86" y="34" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+              <rect x="130" y="60" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+              <rect x="42" y="60" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+              <rect x="86" y="138" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+            </g>
+
+            <g class="morph-lock">
+              <path d="M62 76V56C62 40.536 74.536 28 90 28C105.464 28 118 40.536 118 56V76" stroke="#E0FF91" stroke-width="2" stroke-dasharray="4 4" class="animate-dash-flow"></path>
+              <path d="M70 76V56C70 44.954 78.954 36 90 36C101.046 36 110 44.954 110 56V76" stroke="#36464C" stroke-width="1.5"></path>
+              <rect x="44" y="76" width="92" height="72" rx="8" stroke="#36464C" stroke-width="1.5" fill="#1F3037" fill-opacity="0.6"></rect>
+              <rect x="52" y="84" width="76" height="56" rx="4" stroke="#E0FF91" stroke-width="1.5" stroke-dasharray="4 4" class="animate-dash-flow"></rect>
+              <circle cx="90" cy="108" r="9" fill="#E0FF91" class="animate-node-pulse"></circle>
+              <rect x="87" y="114" width="6" height="14" rx="2" fill="#E0FF91"></rect>
+              <rect x="40" y="72" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+              <rect x="132" y="72" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+              <rect x="40" y="144" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+              <rect x="132" y="144" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+            </g>
+          </svg>
+        </div>
+        <span class="font-mono text-mono-sm text-dark-muted tracking-widest uppercase">Cube ↔ Lock Security Handshake</span>
+      </div>
+
+      <!-- Bottom Row: Status + Large Mono Percentage -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="w-full h-px bg-dark-outline relative overflow-hidden">
+          <div id="loader-bar" class="h-full bg-primary transition-all duration-75" style="width: 47%;"></div>
+        </div>
+        <div class="flex items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-dark-on-surface">JAGRIKONE · CHECK · REPORT · FOLLOW UP</span>
+            <span class="font-body text-body-md text-dark-muted">We never ask for your bank PIN, OTP, or card details.</span>
+          </div>
+          <span id="loading-pct" class="font-mono font-bold text-primary tracking-widest" style="font-size: 4rem; line-height: 1;">047%</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let timer = null;
+    function replayCounter() {
+      const pct = document.getElementById('loading-pct');
+      const bar = document.getElementById('loader-bar');
+      if (timer) clearInterval(timer);
+      let val = 0;
+      pct.textContent = '000%';
+      bar.style.width = '0%';
+      timer = setInterval(() => {
+        val += 3;
+        if (val >= 100) {
+          pct.textContent = '100%';
+          bar.style.width = '100%';
+          clearInterval(timer);
+        } else {
+          pct.textContent = String(val).padStart(3, '0') + '%';
+          bar.style.width = val + '%';
+        }
+      }, 45);
+    }
+  </script>
+
+
+</body></html>

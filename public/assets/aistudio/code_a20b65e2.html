@@ -1,0 +1,648 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — JagrikONE (Cordon Style)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'dark-surface': '#19272D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-card': '#1F3037',
+        'dark-on-card': '#FFFFFF',
+        'dark-elevated': '#263B43',
+        'dark-on-elevated': '#FFFFFF',
+        'dark-muted': '#ACB9BC',
+        'dark-outline': '#36464C',
+        primary: '#E0FF91',
+        'on-primary': '#19272D',
+        'lime-soft': '#C8E878',
+        'on-lime-soft': '#19272D',
+        danger: '#E5442C',
+        'on-danger': '#06151A',
+        'danger-surface': '#2E1414',
+        'on-danger-surface': '#FFDAD6',
+        safe: '#2E9E6B',
+        'on-safe': '#06151A',
+        'safe-surface': '#122D24',
+        'on-safe-surface': '#C2F0D8',
+      },
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+        headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+        title: ['"Plus Jakarta Sans"', 'sans-serif'],
+        body: ['"Plus Jakarta Sans"', 'sans-serif'],
+        label: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['2.75rem', { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['1.625rem', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['1.375rem', { lineHeight: '1.28', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-lg': ['1.125rem', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['1rem', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['1.0625rem', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['0.9375rem', { lineHeight: '1.55', fontWeight: '400' }],
+        'label-lg': ['0.9375rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'label-md': ['0.875rem', { lineHeight: '1.3', fontWeight: '500' }],
+        'label-sm': ['0.75rem', { lineHeight: '1.3', fontWeight: '500' }],
+        'mono-sm': ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.04em', fontWeight: '600' }],
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '20px',
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    /* Architectural Motion System */
+    @keyframes cubeFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -32; }
+    }
+    @keyframes nodePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    @keyframes cubeToLockA {
+      0%, 36% { opacity: 1; transform: scale(1) rotate(0deg); }
+      46%, 86% { opacity: 0; transform: scale(0.84) rotate(12deg); }
+      96%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes cubeToLockB {
+      0%, 36% { opacity: 0; transform: scale(0.84) rotate(-12deg); }
+      46%, 86% { opacity: 1; transform: scale(1) rotate(0deg); }
+      96%, 100% { opacity: 0; transform: scale(0.84) rotate(-12deg); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-cube-float { animation: cubeFloat 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    .animate-dash-flow { animation: dashFlow 3.2s linear infinite; }
+    .animate-node-pulse { transform-box: fill-box; transform-origin: center; animation: nodePulse 2.4s ease-in-out infinite; }
+    .animate-node-pulse-delay { transform-box: fill-box; transform-origin: center; animation: nodePulse 2.4s ease-in-out 1.2s infinite; }
+    .morph-cube { transform-box: fill-box; transform-origin: center; animation: cubeToLockA 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .morph-lock { transform-box: fill-box; transform-origin: center; animation: cubeToLockB 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+    .reveal-stagger > * {
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .reveal-stagger > *:nth-child(1) { animation-delay: 40ms; }
+    .reveal-stagger > *:nth-child(2) { animation-delay: 110ms; }
+    .reveal-stagger > *:nth-child(3) { animation-delay: 180ms; }
+    .reveal-stagger > *:nth-child(4) { animation-delay: 250ms; }
+
+    .nav-pill-slider {
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cta-arrow { transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .group:hover .cta-arrow { transform: translate(2px, -2px); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-cube-float, .animate-dash-flow, .animate-node-pulse, .animate-node-pulse-delay, .morph-cube, .morph-lock, .reveal-stagger > * {
+        animation: none !important;
+      }
+      .nav-pill-slider, .cta-arrow { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Cordon-style Chamfered Lime Corner Accents -->
+    <div aria-hidden="true" class="hidden xl:block fixed top-0 left-0 w-24 h-2.5 bg-primary z-40" style="clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);"></div>
+    <div aria-hidden="true" class="hidden xl:block fixed top-0 right-0 w-24 h-2.5 bg-primary z-40" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%);"></div>
+
+    <!-- Top Architectural Bar with Oval Pill Tabs -->
+    <header class="sticky top-0 z-30 bg-dark-surface/95 backdrop-blur border-b border-dark-outline">
+      <div class="max-w-[1200px] mx-auto px-gutter-md h-16 border-x border-dark-outline flex items-center justify-between gap-gutter-sm">
+        <a href="#home" class="flex items-center gap-2 shrink-0">
+          <!-- Circuit Shield Keyhole Logo -->
+          <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <g stroke="#7AD7DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 16V8"></path><path d="M32 47.5V56"></path>
+              <path d="M26 18V12H16"></path><path d="M21 24H12V18"></path><path d="M21 32H10"></path><path d="M22 38H12V44"></path><path d="M26 44V51H16"></path>
+              <path d="M38 18V12H48"></path><path d="M43 24H52V18"></path><path d="M43 32H54"></path><path d="M42 38H52V44"></path><path d="M38 44V51H48"></path>
+            </g>
+            <g fill="#7AD7DF">
+              <circle cx="32" cy="6" r="2.3"></circle><circle cx="32" cy="58" r="2.3"></circle>
+              <circle cx="14" cy="12" r="2.3"></circle><circle cx="12" cy="16" r="2.3"></circle><circle cx="8" cy="32" r="2.3"></circle><circle cx="12" cy="46" r="2.3"></circle><circle cx="14" cy="51" r="2.3"></circle>
+              <circle cx="50" cy="12" r="2.3"></circle><circle cx="52" cy="16" r="2.3"></circle><circle cx="56" cy="32" r="2.3"></circle><circle cx="52" cy="46" r="2.3"></circle><circle cx="50" cy="51" r="2.3"></circle>
+            </g>
+            <path d="M32 16L43 20.5V30.5C43 38.5 38.2 44.8 32 47.5C25.8 44.8 21 38.5 21 30.5V20.5L32 16Z" fill="#1F3037" stroke="#E0FF91" stroke-width="2.5" stroke-linejoin="round"></path>
+            <circle cx="32" cy="29" r="3.2" fill="#E0FF91"></circle>
+            <path d="M30.4 31.5H33.6L34.4 38H29.6L30.4 31.5Z" fill="#E0FF91"></path>
+          </svg>
+          <span class="font-headline text-title-lg tracking-tight text-dark-on-surface">JagrikONE</span>
+        </a>
+
+        <nav aria-label="Primary" id="desktop-oval-nav" class="hidden lg:flex items-center relative rounded-full bg-dark-card border border-dark-outline p-1">
+          <span id="nav-pill-slider" aria-hidden="true" class="nav-pill-slider absolute left-1 top-1 bottom-1 rounded-full bg-dark-elevated border border-primary/40 pointer-events-none" style="width: 60px; transform: translateX(0px);"></span>
+          <a href="#home" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-primary font-label text-label-md whitespace-nowrap transition-colors duration-200">Home</a>
+          <a href="#check" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Check</a>
+          <a href="#report" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Report</a>
+          <a href="#cases" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">My Cases</a>
+          <a href="#nearby" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Nearby Scams</a>
+          <a href="#map" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Threat Map</a>
+          <a href="#awareness" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Awareness</a>
+          <a href="#how-it-works" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Procedure</a>
+          <a href="#help" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Help</a>
+          <a href="#profile" data-nav-tab class="relative z-10 px-2.5 py-1.5 rounded-full text-dark-muted hover:text-dark-on-surface font-label text-label-md whitespace-nowrap transition-colors duration-200">Profile</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" onclick="document.getElementById(&#39;lang-modal&#39;).hidden = false" aria-label="Choose language" class="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-full bg-dark-card border border-dark-outline text-dark-on-card font-mono text-mono-sm hover:border-primary transition-colors duration-200">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">language</span>
+            <span>EN</span>
+          </button>
+          <a href="#profile" aria-label="Profile" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-card border border-dark-outline text-dark-on-card hover:border-primary transition-colors duration-200">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Architectural Frame -->
+    <main class="max-w-[1200px] w-full mx-auto border-x border-dark-outline flex-1 flex flex-col">
+      <!-- Hero & Emergency Split Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-dark-outline">
+        <!-- Hero Panel -->
+        <section class="lg:col-span-8 p-gutter-xl lg:border-r border-dark-outline flex flex-col justify-between gap-gutter-xl relative overflow-hidden">
+          <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-gutter-xl">
+            <div class="flex flex-col gap-gutter-md max-w-xl reveal-stagger">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <a href="#profile" class="inline-flex items-center gap-2 w-fit px-3.5 py-1.5 rounded-full bg-dark-elevated border border-primary/45 hover:border-primary transition-colors duration-200">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="font-label text-label-md text-dark-on-surface">Hello, <span class="text-primary">Aarav Sharma</span></span>
+                </a>
+                <span class="inline-flex items-center gap-2 w-fit px-3.5 py-1.5 rounded-full bg-dark-card border border-dark-outline font-mono text-mono-sm text-dark-muted">
+                  <span class="material-symbols-outlined text-label-md text-primary" aria-hidden="true">lock</span>
+                  <span>CHECK · REPORT · FOLLOW UP</span>
+                </span>
+                <button type="button" onclick="playCordonLoader()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark-card border border-dark-outline font-mono text-mono-sm text-primary hover:border-primary transition-colors duration-200">
+                  <span>000% · Replay intro</span>
+                </button>
+              </div>
+              <h1 class="font-headline text-display-lg text-dark-on-surface text-balance">Got a suspicious call, link or message?</h1>
+              <p class="font-body text-body-lg text-dark-muted max-w-prose">Paste a message, link, or screenshot. JagrikONE checks for scam patterns in plain language before you click or pay.</p>
+              <div class="pt-gutter-xs flex flex-wrap items-center gap-gutter-sm">
+                <button type="button" class="group inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-lime-soft transition-colors duration-200">
+                  <span>Check it now</span>
+                  <span class="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">north_east</span>
+                </button>
+                <a href="#how-it-works" class="inline-flex items-center justify-center gap-2 min-h-12 px-5 py-3 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-label text-label-md hover:border-primary transition-colors duration-200">
+                  <span>Our procedure</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Cordon-inspired Cube <-> Lock Morphing Dot-Matrix Visual -->
+            <div class="hidden sm:flex flex-col items-center justify-center gap-2 shrink-0 animate-cube-float" aria-hidden="true">
+              <svg width="204" height="204" viewBox="0 0 180 180" fill="none">
+                <!-- Ambient Satellite Dots -->
+                <rect x="18" y="32" width="4" height="4" fill="#36464C"></rect>
+                <rect x="158" y="38" width="4" height="4" fill="#36464C"></rect>
+                <rect x="150" y="144" width="4" height="4" fill="#36464C"></rect>
+                <rect x="24" y="138" width="4" height="4" fill="#36464C"></rect>
+                <circle cx="90" cy="90" r="76" stroke="#36464C" stroke-width="1" stroke-dasharray="3 6"></circle>
+
+                <!-- Phase A: Isometric Dot-Matrix Cube -->
+                <g class="morph-cube">
+                  <path d="M90 20L150 55V125L90 160L30 125V55L90 20Z" stroke="#36464C" stroke-width="1.5"></path>
+                  <path d="M90 20V90M90 90L150 55M90 90L30 55M90 90V160" stroke="#36464C" stroke-width="1.5"></path>
+                  <path d="M90 38L134 64V116L90 142L46 116V64L90 38Z" stroke="#E0FF91" stroke-width="1.75" stroke-dasharray="4 4" class="animate-dash-flow"></path>
+                  <path d="M90 38V90M90 90L134 64M90 90L46 64" stroke="#E0FF91" stroke-width="1" stroke-opacity="0.45"></path>
+                  <rect x="82" y="82" width="16" height="16" fill="#E0FF91" class="animate-node-pulse"></rect>
+                  <rect x="86" y="34" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+                  <rect x="130" y="60" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+                  <rect x="42" y="60" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+                  <rect x="86" y="138" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+                </g>
+
+                <!-- Phase B: Architectural Dot-Matrix Padlock -->
+                <g class="morph-lock">
+                  <!-- Outer Shackle & Body Wireframe -->
+                  <path d="M62 76V56C62 40.536 74.536 28 90 28C105.464 28 118 40.536 118 56V76" stroke="#E0FF91" stroke-width="2" stroke-dasharray="4 4" class="animate-dash-flow"></path>
+                  <path d="M70 76V56C70 44.954 78.954 36 90 36C101.046 36 110 44.954 110 56V76" stroke="#36464C" stroke-width="1.5"></path>
+                  <rect x="44" y="76" width="92" height="72" rx="8" stroke="#36464C" stroke-width="1.5" fill="#1F3037" fill-opacity="0.55"></rect>
+                  <rect x="52" y="84" width="76" height="56" rx="4" stroke="#E0FF91" stroke-width="1.5" stroke-dasharray="4 4" class="animate-dash-flow"></rect>
+                  <!-- Keyhole Core -->
+                  <circle cx="90" cy="108" r="9" fill="#E0FF91" class="animate-node-pulse"></circle>
+                  <rect x="87" y="114" width="6" height="14" rx="2" fill="#E0FF91"></rect>
+                  <!-- Corner Nodes -->
+                  <rect x="40" y="72" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+                  <rect x="132" y="72" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+                  <rect x="40" y="144" width="8" height="8" fill="#E0FF91" class="animate-node-pulse"></rect>
+                  <rect x="132" y="144" width="8" height="8" fill="#E0FF91" class="animate-node-pulse-delay"></rect>
+                </g>
+              </svg>
+              <span class="font-mono text-mono-sm text-dark-muted tracking-wider">CUBE ↔ LOCK VERIFIED</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Emergency Critical Panel -->
+        <a href="#emergency" class="group lg:col-span-4 bg-danger-surface text-on-danger-surface border-t lg:border-t-0 border-danger p-gutter-xl flex flex-col justify-between gap-gutter-lg hover:opacity-95 transition-opacity duration-200">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-sm bg-danger text-on-danger font-mono text-mono-sm uppercase">Critical</span>
+            <span class="material-symbols-outlined text-headline-md text-danger" aria-hidden="true">emergency</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-on-danger-surface">Already lost money?</h2>
+            <p class="font-body text-body-md text-on-danger-surface">Get emergency help immediately. Dial 1930 from your phone and freeze your bank transaction.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 font-label text-label-lg text-on-danger-surface">
+            <span>Open emergency guide</span>
+            <span class="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">north_east</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Quick Actions 3-Column Architectural Strip -->
+      <section class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-dark-outline border-b border-dark-outline bg-dark-card">
+        <a href="#check" class="group p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-dark-elevated transition-colors duration-200">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-primary">01 / VERIFY</span>
+            <span class="font-title text-title-lg text-dark-on-card">Check</span>
+            <span class="font-body text-body-md text-dark-muted">Verify links, QR codes, SMS</span>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-primary shrink-0 cta-arrow" aria-hidden="true">search_check</span>
+        </a>
+
+        <a href="#report" class="group p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-dark-elevated transition-colors duration-200">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-primary">02 / ESCALATE</span>
+            <span class="font-title text-title-lg text-dark-on-card">Report</span>
+            <span class="font-body text-body-md text-dark-muted">Prepare your complaint</span>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-primary shrink-0 cta-arrow" aria-hidden="true">flag</span>
+        </a>
+
+        <a href="#cases" class="group p-gutter-lg flex items-start justify-between gap-gutter-md hover:bg-dark-elevated transition-colors duration-200">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-primary">03 / TRACK</span>
+            <span class="font-title text-title-lg text-dark-on-card">My cases</span>
+            <span class="font-body text-body-md text-dark-muted">Track follow-up stages</span>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-primary shrink-0 cta-arrow" aria-hidden="true">folder_open</span>
+        </a>
+      </section>
+
+      <!-- Capabilities Section: Everything Between The Alert And The Answer -->
+      <section class="border-b border-dark-outline">
+        <div class="p-gutter-xl border-b border-dark-outline flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs max-w-xl">
+            <span class="font-mono text-mono-sm text-primary uppercase">Capabilities</span>
+            <h2 class="font-headline text-headline-lg text-dark-on-surface text-balance">Everything between a scary message and a clear next step</h2>
+          </div>
+          <p class="font-body text-body-md text-dark-muted max-w-sm">Calm, citizen-first guidance built for students, families, and senior citizens across 12 Indian languages.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-dark-outline">
+          <article class="p-gutter-xl flex flex-col justify-between gap-gutter-lg hover:bg-dark-card/50 transition-colors duration-200">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-dark-muted">01 · DETECT</span>
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">radar</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-dark-on-surface">Plain-language verdict</h3>
+              <p class="font-body text-body-md text-dark-muted">Paste an SMS, payment link, or QR screenshot. We highlight false urgency, lookalike domains, and community reports in seconds.</p>
+            </div>
+            <a href="#check" class="group inline-flex items-center gap-1.5 font-label text-label-md text-primary w-fit">
+              <span>Try the checker</span>
+              <span class="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">north_east</span>
+            </a>
+          </article>
+
+          <article class="p-gutter-xl flex flex-col justify-between gap-gutter-lg hover:bg-dark-card/50 transition-colors duration-200">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-dark-muted">02 · INVESTIGATE</span>
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">account_tree</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-dark-on-surface">6-stage follow-up ladder</h3>
+              <p class="font-body text-body-md text-dark-muted">Never lose track of a complaint. Follow clear milestones from initial acknowledgement to reminders, senior escalation, and optional RTI.</p>
+            </div>
+            <a href="#cases" class="group inline-flex items-center gap-1.5 font-label text-label-md text-primary w-fit">
+              <span>See case timeline</span>
+              <span class="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">north_east</span>
+            </a>
+          </article>
+
+          <article class="p-gutter-xl flex flex-col justify-between gap-gutter-lg hover:bg-dark-card/50 transition-colors duration-200">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-dark-muted">03 · RESPOND</span>
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">verified_user</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-dark-on-surface">Nothing sent without you</h3>
+              <p class="font-body text-body-md text-dark-muted">JagrikONE drafts your complaint and matches the right authority, while you review every word before submitting yourself.</p>
+            </div>
+            <a href="#report" class="group inline-flex items-center gap-1.5 font-label text-label-md text-primary w-fit">
+              <span>Prepare a report</span>
+              <span class="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">north_east</span>
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <!-- Interactive How It Works Section -->
+      <section id="how-it-works" class="border-b border-dark-outline bg-dark-card">
+        <div class="p-gutter-xl border-b border-dark-outline flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-primary uppercase">How it works</span>
+            <h2 class="font-headline text-headline-lg text-dark-on-card">How a suspicious alert becomes a calm decision</h2>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-muted">Select a step to inspect</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline">
+          <div class="lg:col-span-5 divide-y divide-dark-outline">
+            <button type="button" onclick="selectWorkStep(0)" data-work-step="0" class="w-full p-gutter-lg text-left flex items-center justify-between gap-gutter-md bg-dark-elevated border-l-2 border-primary transition-colors duration-200">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-primary">01</span>
+                <span class="font-title text-title-md text-dark-on-card">Paste a link, SMS, or QR</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">arrow_forward</span>
+            </button>
+            <button type="button" onclick="selectWorkStep(1)" data-work-step="1" class="w-full p-gutter-lg text-left flex items-center justify-between gap-gutter-md hover:bg-dark-elevated/60 transition-colors duration-200">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-dark-muted">02</span>
+                <span class="font-title text-title-md text-dark-on-card">Review plain-language signals</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-dark-muted" aria-hidden="true">arrow_forward</span>
+            </button>
+            <button type="button" onclick="selectWorkStep(2)" data-work-step="2" class="w-full p-gutter-lg text-left flex items-center justify-between gap-gutter-md hover:bg-dark-elevated/60 transition-colors duration-200">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-dark-muted">03</span>
+                <span class="font-title text-title-md text-dark-on-card">Check corroborated reports</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-dark-muted" aria-hidden="true">arrow_forward</span>
+            </button>
+            <button type="button" onclick="selectWorkStep(3)" data-work-step="3" class="w-full p-gutter-lg text-left flex items-center justify-between gap-gutter-md hover:bg-dark-elevated/60 transition-colors duration-200">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-mono text-mono-sm text-dark-muted">04</span>
+                <span class="font-title text-title-md text-dark-on-card">Decide, report, and follow up</span>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-dark-muted" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 p-gutter-xl flex flex-col justify-between gap-gutter-lg bg-dark-surface/60">
+            <div class="flex items-center justify-between">
+              <span id="step-badge" class="px-3 py-1 rounded-full bg-dark-elevated border border-dark-outline font-mono text-mono-sm text-primary">STEP 01 · INPUT</span>
+              <span class="font-mono text-mono-sm text-dark-muted">NO BANK PIN EVER ASKED</span>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 id="step-title" class="font-headline text-headline-md text-dark-on-surface">Start with whatever made you pause</h3>
+              <p id="step-desc" class="font-body text-body-lg text-dark-muted max-w-prose">Upload a screenshot, scan a suspicious QR code, or paste the exact text message in any of 12 Indian languages. You do not need technical words.</p>
+            </div>
+            <div class="p-gutter-md rounded-sm bg-dark-card border border-dark-outline flex items-center justify-between gap-gutter-md">
+              <span id="step-example" class="font-mono text-mono-sm text-dark-on-card">&#34;Your electricity will be cut tonight. Pay now at pay-bill-now.xyz&#34;</span>
+              <span class="px-2.5 py-1 rounded-sm bg-danger text-on-danger font-mono text-mono-sm shrink-0">LIKELY SCAM</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Community Intelligence Feed -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline border-b border-dark-outline">
+        <article class="p-gutter-xl flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-primary uppercase">Scam of the week</span>
+            <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">campaign</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Fake electricity cut-off SMS</h2>
+          <p class="font-body text-body-md text-dark-muted">Messages claiming power will be disconnected tonight unless you pay through an unknown link are fake. Always verify in your official electricity app.</p>
+        </article>
+
+        <article class="p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-title text-title-lg text-dark-on-surface">Scams near you</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-safe text-on-safe font-mono text-mono-sm uppercase">
+              <span>Corroborated</span>
+            </span>
+          </div>
+          <p class="font-body text-body-md text-dark-muted">Possible fake electricity-bill campaign · 18 independent reports in your region (illustrative). Numbers appear only after 3+ independent reports.</p>
+          <a href="#nearby" class="group inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:underline w-fit">
+            <span>View Nearby Scams &amp; Threat Map</span>
+            <span class="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">north_east</span>
+          </a>
+        </article>
+      </div>
+
+      <!-- Bottom CTA & Architectural Footer -->
+      <section class="p-gutter-xl bg-dark-card flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-primary uppercase">Get started calmly</span>
+          <h2 class="font-headline text-headline-lg text-dark-on-card">Check first. Protect your family.</h2>
+          <p class="font-body text-body-md text-dark-muted">We never ask for your bank PIN, OTP, or card details. In an emergency, dial 1930 from your phone.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <button type="button" class="group inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-lime-soft transition-colors duration-200">
+            <span>Check it now</span>
+            <span class="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">north_east</span>
+          </button>
+          <a href="#help" class="inline-flex items-center justify-center min-h-12 px-5 py-3 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-label-md hover:border-primary transition-colors duration-200">Ask Help Assistant</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cordon-Style Dot-Matrix Loading Screen Overlay (Replayable) -->
+  <div id="cordon-loader" hidden class="fixed inset-0 z-50 bg-dark-surface flex flex-col justify-between p-gutter-xl transition-opacity duration-500">
+    <div class="flex items-center justify-between">
+      <span class="font-mono text-mono-sm text-primary">Loading Content...</span>
+      <button type="button" onclick="hideCordonLoader()" class="px-3 py-1 rounded-full bg-dark-card border border-dark-outline font-mono text-mono-sm text-dark-muted hover:text-dark-on-surface">Skip</button>
+    </div>
+
+    <div class="flex items-center justify-center">
+      <svg width="210" height="210" viewBox="0 0 180 180" fill="none" class="animate-cube-float" aria-hidden="true">
+        <circle cx="90" cy="90" r="76" stroke="#36464C" stroke-width="1" stroke-dasharray="3 6"></circle>
+        <g class="morph-cube">
+          <path d="M90 20L150 55V125L90 160L30 125V55L90 20Z" stroke="#36464C" stroke-width="1.5"></path>
+          <path d="M90 20V90M90 90L150 55M90 90L30 55M90 90V160" stroke="#36464C" stroke-width="1.5"></path>
+          <path d="M90 38L134 64V116L90 142L46 116V64L90 38Z" stroke="#E0FF91" stroke-width="2" stroke-dasharray="4 4" class="animate-dash-flow"></path>
+          <rect x="82" y="82" width="16" height="16" fill="#E0FF91" class="animate-node-pulse"></rect>
+          <rect x="86" y="34" width="8" height="8" fill="#E0FF91"></rect>
+          <rect x="130" y="60" width="8" height="8" fill="#E0FF91"></rect>
+          <rect x="42" y="60" width="8" height="8" fill="#E0FF91"></rect>
+          <rect x="86" y="138" width="8" height="8" fill="#E0FF91"></rect>
+        </g>
+        <g class="morph-lock">
+          <path d="M62 76V56C62 40.536 74.536 28 90 28C105.464 28 118 40.536 118 56V76" stroke="#E0FF91" stroke-width="2" stroke-dasharray="4 4" class="animate-dash-flow"></path>
+          <rect x="44" y="76" width="92" height="72" rx="8" stroke="#36464C" stroke-width="1.5" fill="#1F3037" fill-opacity="0.6"></rect>
+          <rect x="52" y="84" width="76" height="56" rx="4" stroke="#E0FF91" stroke-width="1.5" stroke-dasharray="4 4" class="animate-dash-flow"></rect>
+          <circle cx="90" cy="108" r="9" fill="#E0FF91" class="animate-node-pulse"></circle>
+          <rect x="87" y="114" width="6" height="14" rx="2" fill="#E0FF91"></rect>
+        </g>
+      </svg>
+    </div>
+
+    <div class="flex items-end justify-between">
+      <span class="font-mono text-mono-sm text-dark-muted">JAGRIKONE · CHECK · REPORT · FOLLOW UP</span>
+      <span id="loader-percent" class="font-mono font-bold text-primary tracking-widest" style="font-size: 3.5rem; line-height: 1;">000%</span>
+    </div>
+  </div>
+
+  <!-- Language Picker Modal -->
+  <div id="lang-modal" hidden class="fixed inset-0 z-50 bg-dark-surface/90 flex items-center justify-center p-gutter-md">
+    <div class="w-full max-w-lg rounded-sm bg-dark-card border border-dark-outline p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-dark-on-card">Choose language</h2>
+        <button type="button" onclick="document.getElementById(&#39;lang-modal&#39;).hidden = true" aria-label="Close" class="w-9 h-9 rounded-full bg-dark-elevated border border-dark-outline text-dark-on-elevated flex items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <input type="search" placeholder="Search language..." class="w-full min-h-11 px-4 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md">
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <button type="button" class="p-3 rounded-sm bg-primary text-on-primary font-label text-label-md text-left">English</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">हिंदी</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">বাংলা</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">मराठी</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">తెలుగు</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">தமிழ்</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ગુજરાતી</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ಕನ್ನಡ</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">മലയാളം</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ਪੰਜਾਬੀ</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ଓଡ଼ିଆ</button>
+        <button type="button" dir="rtl" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-right">اردو</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Smooth sliding oval indicator for top navigation tabs
+    (function () {
+      const nav = document.getElementById('desktop-oval-nav');
+      const slider = document.getElementById('nav-pill-slider');
+      const tabs = Array.from(document.querySelectorAll('[data-nav-tab]'));
+      if (!nav || !slider || !tabs.length) return;
+
+      let activeTab = tabs[0];
+      function moveSlider(el) {
+        if (!el || !el.offsetWidth) return;
+        const navRect = nav.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        slider.style.width = elRect.width + 'px';
+        slider.style.transform = 'translateX(' + (elRect.left - navRect.left - 4) + 'px)';
+      }
+
+      moveSlider(activeTab);
+      window.addEventListener('resize', () => moveSlider(activeTab));
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('mouseenter', () => moveSlider(tab));
+        tab.addEventListener('click', (e) => {
+          const href = tab.getAttribute('href');
+          const target = href && href.startsWith('#') ? document.querySelector(href) : null;
+          e.preventDefault();
+          activeTab.classList.remove('text-primary');
+          activeTab.classList.add('text-dark-muted');
+          activeTab = tab;
+          activeTab.classList.remove('text-dark-muted');
+          activeTab.classList.add('text-primary');
+          moveSlider(activeTab);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      nav.addEventListener('mouseleave', () => moveSlider(activeTab));
+    })();
+
+    // Interactive How-It-Works step switcher
+    const workSteps = [
+      {
+        badge: 'STEP 01 · INPUT',
+        title: 'Start with whatever made you pause',
+        desc: 'Upload a screenshot, scan a suspicious QR code, or paste the exact text message in any of 12 Indian languages. You do not need technical words.',
+        example: '"Your electricity will be cut tonight. Pay now at pay-bill-now.xyz"'
+      },
+      {
+        badge: 'STEP 02 · SIGNALS',
+        title: 'See every red flag in plain language',
+        desc: 'We break down why a message looks risky—false urgency, unofficial payment links, or newly registered domains—so you can judge calmly.',
+        example: 'Red flags: False urgency · Unofficial payment link · New domain'
+      },
+      {
+        badge: 'STEP 03 · COMMUNITY',
+        title: 'Check corroborated community patterns',
+        desc: 'See if other citizens reported the same campaign. Phone numbers appear only after 3 or more independent reports, never as unverified accusations.',
+        example: '18 independent reports · Corroborated regional pattern'
+      },
+      {
+        badge: 'STEP 04 · ACTION',
+        title: 'Decide, report, and track follow-up',
+        desc: 'Prepare a complaint for the right authority with nothing submitted without your approval, then follow your 6-stage escalation ladder.',
+        example: 'Stage 1: Initial report saved · Acknowledgement stored in vault'
+      }
+    ];
+
+    function selectWorkStep(idx) {
+      const data = workSteps[idx];
+      if (!data) return;
+      document.getElementById('step-badge').textContent = data.badge;
+      document.getElementById('step-title').textContent = data.title;
+      document.getElementById('step-desc').textContent = data.desc;
+      document.getElementById('step-example').textContent = data.example;
+
+      document.querySelectorAll('[data-work-step]').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('bg-dark-elevated', 'border-l-2', 'border-primary');
+        } else {
+          btn.classList.remove('bg-dark-elevated', 'border-l-2', 'border-primary');
+        }
+      });
+    }
+
+    // Cordon-style 000% -> 100% Loading Screen Sequence
+    let loaderTimer = null;
+    function hideCordonLoader() {
+      if (loaderTimer) clearInterval(loaderTimer);
+      const el = document.getElementById('cordon-loader');
+      el.style.opacity = '0';
+      setTimeout(() => { el.hidden = true; el.style.opacity = '1'; }, 350);
+    }
+
+    function playCordonLoader() {
+      const el = document.getElementById('cordon-loader');
+      const pct = document.getElementById('loader-percent');
+      if (loaderTimer) clearInterval(loaderTimer);
+      let val = 0;
+      pct.textContent = '000%';
+      el.style.opacity = '1';
+      el.hidden = false;
+      loaderTimer = setInterval(() => {
+        val += 4;
+        if (val >= 100) {
+          pct.textContent = '100%';
+          clearInterval(loaderTimer);
+          setTimeout(hideCordonLoader, 260);
+        } else {
+          pct.textContent = String(val).padStart(3, '0') + '%';
+        }
+      }, 45);
+    }
+  </script>
+
+
+</body></html>

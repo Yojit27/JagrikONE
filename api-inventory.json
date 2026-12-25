@@ -1,0 +1,625 @@
+{
+  "scannedAt": "2026-12-23T12:44:44.475Z",
+  "scannedFiles": 57,
+  "categories": {
+    "aiModelsAndSdk": [
+      {
+        "location": "server.ts:5",
+        "match": "@google/genai",
+        "snippet": "import { GoogleGenAI } from '@google/genai';"
+      },
+      {
+        "location": "server.ts:20",
+        "match": "new GoogleGenAI",
+        "snippet": "return new GoogleGenAI({"
+      },
+      {
+        "location": "server.ts:96",
+        "match": "ai.interactions.create",
+        "snippet": "const interaction = await ai.interactions.create({"
+      },
+      {
+        "location": "server.ts:97",
+        "match": "model: 'gemini-helium'",
+        "snippet": "model: 'gemini-helium',"
+      },
+      {
+        "location": "server.ts:152",
+        "match": "ai.interactions.create",
+        "snippet": "const interaction = await ai.interactions.create({"
+      },
+      {
+        "location": "server.ts:153",
+        "match": "model: 'gemini-helium'",
+        "snippet": "model: 'gemini-helium',"
+      },
+      {
+        "location": "server.ts:208",
+        "match": "ai.interactions.create",
+        "snippet": "const interaction = await ai.interactions.create({"
+      },
+      {
+        "location": "server.ts:209",
+        "match": "model: 'gemini-helium'",
+        "snippet": "model: 'gemini-helium',"
+      },
+      {
+        "location": "server.ts:269",
+        "match": "ai.interactions.create",
+        "snippet": "const interaction = await ai.interactions.create({"
+      },
+      {
+        "location": "server.ts:270",
+        "match": "model: 'gemini-helium'",
+        "snippet": "model: 'gemini-helium',"
+      }
+    ],
+    "fetchAndApiRoutes": [
+      {
+        "location": "server.ts:40",
+        "match": "app.get('/api/health'",
+        "snippet": "app.get('/api/health', (_req, res) => {"
+      },
+      {
+        "location": "server.ts:51",
+        "match": "app.post('/api/check'",
+        "snippet": "app.post('/api/check', async (req, res) => {"
+      },
+      {
+        "location": "server.ts:136",
+        "match": "app.post('/api/incident-classify'",
+        "snippet": "app.post('/api/incident-classify', async (req, res) => {"
+      },
+      {
+        "location": "server.ts:187",
+        "match": "app.post('/api/help-chat'",
+        "snippet": "app.post('/api/help-chat', async (req, res) => {"
+      },
+      {
+        "location": "server.ts:246",
+        "match": "app.post('/api/translate'",
+        "snippet": "app.post('/api/translate', async (req, res) => {"
+      },
+      {
+        "location": "server.ts:319",
+        "match": "app.get('*'",
+        "snippet": "app.get('*', (_req, res) => {"
+      },
+      {
+        "location": "src/components/IncidentLocationPicker.tsx:77",
+        "match": "fetch(",
+        "snippet": "const resp = await fetch("
+      },
+      {
+        "location": "src/services/ai.ts:10",
+        "match": "fetchWithTimeout(",
+        "snippet": "export async function fetchWithTimeout("
+      },
+      {
+        "location": "src/services/ai.ts:18",
+        "match": "fetch(",
+        "snippet": "return await fetch(url, { ...options, signal: controller.signal });"
+      },
+      {
+        "location": "src/services/ai.ts:43",
+        "match": "fetchWithTimeout(",
+        "snippet": "const resp = await fetchWithTimeout('/api/health', { method: 'GET' }, 8000);"
+      },
+      {
+        "location": "src/services/ai.ts:43",
+        "match": "'/api/health'",
+        "snippet": "const resp = await fetchWithTimeout('/api/health', { method: 'GET' }, 8000);"
+      },
+      {
+        "location": "src/services/ai.ts:55",
+        "match": "fetchWithTimeout(",
+        "snippet": "const geoResp = await fetchWithTimeout("
+      },
+      {
+        "location": "src/services/ai.ts:458",
+        "match": "fetchWithTimeout(",
+        "snippet": "const resp = await fetchWithTimeout("
+      },
+      {
+        "location": "src/services/ai.ts:459",
+        "match": "'/api/check'",
+        "snippet": "'/api/check',"
+      },
+      {
+        "location": "src/services/ai.ts:494",
+        "match": "fetchWithTimeout(",
+        "snippet": "const resp = await fetchWithTimeout("
+      },
+      {
+        "location": "src/services/ai.ts:495",
+        "match": "'/api/incident-classify'",
+        "snippet": "'/api/incident-classify',"
+      },
+      {
+        "location": "src/services/ai.ts:545",
+        "match": "fetchWithTimeout(",
+        "snippet": "const resp = await fetchWithTimeout("
+      },
+      {
+        "location": "src/services/ai.ts:546",
+        "match": "'/api/help-chat'",
+        "snippet": "'/api/help-chat',"
+      },
+      {
+        "location": "src/services/ai.ts:735",
+        "match": "fetchWithTimeout(",
+        "snippet": "const resp = await fetchWithTimeout("
+      },
+      {
+        "location": "src/services/ai.ts:736",
+        "match": "'/api/translate'",
+        "snippet": "'/api/translate',"
+      },
+      {
+        "location": "src/services/translation.ts:91",
+        "match": "fetchWithTimeout(",
+        "snippet": "const resp = await fetchWithTimeout("
+      },
+      {
+        "location": "src/services/translation.ts:92",
+        "match": "'/api/translate'",
+        "snippet": "'/api/translate',"
+      }
+    ],
+    "externalUrls": [
+      {
+        "location": "index.html:18",
+        "match": "https://fonts.googleapis.com",
+        "snippet": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />"
+      },
+      {
+        "location": "index.html:19",
+        "match": "https://fonts.gstatic.com",
+        "snippet": "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />"
+      },
+      {
+        "location": "index.html:21",
+        "match": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+        "snippet": "href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap\""
+      },
+      {
+        "location": "index.html:25",
+        "match": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght",
+        "snippet": "href=\"https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block\""
+      },
+      {
+        "location": "src/components/EmergencyPanel.tsx:112",
+        "match": "tel:1930",
+        "snippet": "href=\"tel:1930\""
+      },
+      {
+        "location": "src/components/EmergencyPanel.tsx:130",
+        "match": "https://cybercrime.gov.in",
+        "snippet": "href=\"https://cybercrime.gov.in\""
+      },
+      {
+        "location": "src/components/IncidentLocationPicker.tsx:78",
+        "match": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(",
+        "snippet": "`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent("
+      },
+      {
+        "location": "src/components/ReportDetailDrawer.tsx:739",
+        "match": "https://sancharsaathi.gov.in/sfc/",
+        "snippet": "href=\"https://sancharsaathi.gov.in/sfc/\""
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:24",
+        "match": "https://cybercrime.gov.in",
+        "snippet": "portalUrl: 'https://cybercrime.gov.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:28",
+        "match": "https://cybercrime.gov.in/Webform/Helpline.aspx",
+        "snippet": "grievancePageUrl: 'https://cybercrime.gov.in/Webform/Helpline.aspx',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:39",
+        "match": "https://sancharsaathi.gov.in/sfc/",
+        "snippet": "portalUrl: 'https://sancharsaathi.gov.in/sfc/',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:42",
+        "match": "https://sancharsaathi.gov.in",
+        "snippet": "grievancePageUrl: 'https://sancharsaathi.gov.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:53",
+        "match": "https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc",
+        "snippet": "portalUrl: 'https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:56",
+        "match": "https://www.trai.gov.in",
+        "snippet": "grievancePageUrl: 'https://www.trai.gov.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:66",
+        "match": "https://cms.rbi.org.in",
+        "snippet": "portalUrl: 'https://cms.rbi.org.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:69",
+        "match": "https://cms.rbi.org.in",
+        "snippet": "grievancePageUrl: 'https://cms.rbi.org.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:79",
+        "match": "https://scores.sebi.gov.in",
+        "snippet": "portalUrl: 'https://scores.sebi.gov.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:83",
+        "match": "https://scores.sebi.gov.in",
+        "snippet": "grievancePageUrl: 'https://scores.sebi.gov.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:93",
+        "match": "https://cybercrime.gov.in",
+        "snippet": "portalUrl: 'https://cybercrime.gov.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:96",
+        "match": "https://cybercrime.gov.in/Webform/Crime_AuthoLogin.aspx",
+        "snippet": "grievancePageUrl: 'https://cybercrime.gov.in/Webform/Crime_AuthoLogin.aspx',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:106",
+        "match": "https://sancharsaathi.gov.in",
+        "snippet": "portalUrl: 'https://sancharsaathi.gov.in',"
+      },
+      {
+        "location": "src/data/authorityRoutes.ts:109",
+        "match": "https://sancharsaathi.gov.in",
+        "snippet": "grievancePageUrl: 'https://sancharsaathi.gov.in',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:42",
+        "match": "https://cybercrime.gov.in",
+        "snippet": "sourceUrl: 'https://cybercrime.gov.in',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:63",
+        "match": "https://sancharsaathi.gov.in/sfc/",
+        "snippet": "sourceUrl: 'https://sancharsaathi.gov.in/sfc/',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:84",
+        "match": "https://sancharsaathi.gov.in/sfc/",
+        "snippet": "sourceUrl: 'https://sancharsaathi.gov.in/sfc/',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:105",
+        "match": "https://cybercrime.gov.in",
+        "snippet": "sourceUrl: 'https://cybercrime.gov.in',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:126",
+        "match": "https://cybercrime.gov.in",
+        "snippet": "sourceUrl: 'https://cybercrime.gov.in',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:147",
+        "match": "https://cms.rbi.org.in",
+        "snippet": "sourceUrl: 'https://cms.rbi.org.in',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:168",
+        "match": "https://cms.rbi.org.in",
+        "snippet": "sourceUrl: 'https://cms.rbi.org.in',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:189",
+        "match": "https://scores.sebi.gov.in",
+        "snippet": "sourceUrl: 'https://scores.sebi.gov.in',"
+      },
+      {
+        "location": "src/data/awarenessData.ts:210",
+        "match": "https://cms.rbi.org.in",
+        "snippet": "sourceUrl: 'https://cms.rbi.org.in',"
+      },
+      {
+        "location": "src/services/ai.ts:56",
+        "match": "https://nominatim.openstreetmap.org/status.php?format=json",
+        "snippet": "'https://nominatim.openstreetmap.org/status.php?format=json',"
+      },
+      {
+        "location": "src/views/AwarenessView.tsx:29",
+        "match": "https://www.youtube.com/@cyberdosti4c",
+        "snippet": "url: 'https://www.youtube.com/@cyberdosti4c',"
+      },
+      {
+        "location": "src/views/AwarenessView.tsx:38",
+        "match": "https://www.youtube.com/results?search_query=RBI+Kehta+Hai+UPI+OTP+QR+fraud+safety",
+        "snippet": "url: 'https://www.youtube.com/results?search_query=RBI+Kehta+Hai+UPI+OTP+QR+fraud+safety',"
+      },
+      {
+        "location": "src/views/AwarenessView.tsx:47",
+        "match": "https://www.youtube.com/results?search_query=CyberDost+I4C+digital+arrest+scam+awareness",
+        "snippet": "url: 'https://www.youtube.com/results?search_query=CyberDost+I4C+digital+arrest+scam+awareness',"
+      },
+      {
+        "location": "src/views/AwarenessView.tsx:56",
+        "match": "https://www.youtube.com/@DoT_India",
+        "snippet": "url: 'https://www.youtube.com/@DoT_India',"
+      },
+      {
+        "location": "src/views/AwarenessView.tsx:65",
+        "match": "https://www.youtube.com/@NPCI_Official",
+        "snippet": "url: 'https://www.youtube.com/@NPCI_Official',"
+      },
+      {
+        "location": "src/views/CheckView.tsx:30",
+        "match": "http://pay-bill-now.xyz",
+        "snippet": "text: 'Dear customer, your electricity power will be disconnected tonight at 9:30 PM due to unpaid bill. Update immediately at http://pay-bi"
+      },
+      {
+        "location": "src/views/CheckView.tsx:35",
+        "match": "https://sbi-kyc-update-verify.xyz/pan-login",
+        "snippet": "text: 'https://sbi-kyc-update-verify.xyz/pan-login',"
+      },
+      {
+        "location": "src/views/CheckView.tsx:501",
+        "match": "https://pay-bill-now.xyz/update",
+        "snippet": "? 'e.g. https://pay-bill-now.xyz/update'"
+      },
+      {
+        "location": "src/views/NearbyScamsView.tsx:463",
+        "match": "https://sancharsaathi.gov.in/sfc/",
+        "snippet": "href=\"https://sancharsaathi.gov.in/sfc/\""
+      },
+      {
+        "location": "src/views/ThreatMapView.tsx:249",
+        "match": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "snippet": "const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {"
+      }
+    ],
+    "browserApis": [
+      {
+        "location": "src/App.tsx:70",
+        "match": "localStorage",
+        "snippet": "// Keep LanguageContext (dir + lang + localStorage) synchronized with store profile"
+      },
+      {
+        "location": "src/App.tsx:91",
+        "match": "navigator.geolocation",
+        "snippet": "if (typeof navigator === 'undefined' || !navigator.geolocation) {"
+      },
+      {
+        "location": "src/App.tsx:104",
+        "match": "navigator.geolocation.getCurrentPosition",
+        "snippet": "navigator.geolocation.getCurrentPosition("
+      },
+      {
+        "location": "src/components/AutoTranslate.tsx:14",
+        "match": "localStorage",
+        "snippet": "* Caches translations in localStorage so each string translates only once."
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:2",
+        "match": "jsQR",
+        "snippet": "import jsQR from 'jsqr';"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:28",
+        "match": "BarcodeDetector",
+        "snippet": "// 1) Try native BarcodeDetector when available"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:29",
+        "match": "BarcodeDetector",
+        "snippet": "if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:31",
+        "match": "BarcodeDetector",
+        "snippet": "const Detector = (window as any).BarcodeDetector;"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:38",
+        "match": "jsQR",
+        "snippet": "// Fall back to jsQR"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:42",
+        "match": "jsQR",
+        "snippet": "// 2) Safe fallback via jsQR on canvas image data"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:47",
+        "match": "jsQR",
+        "snippet": "const decoded = jsQR(imgData.data, imgData.width, imgData.height);"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:111",
+        "match": "navigator.mediaDevices",
+        "snippet": "!navigator.mediaDevices ||"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:112",
+        "match": "navigator.mediaDevices.getUserMedia",
+        "snippet": "!navigator.mediaDevices.getUserMedia"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:121",
+        "match": "navigator.mediaDevices.getUserMedia",
+        "snippet": "stream = await navigator.mediaDevices.getUserMedia({"
+      },
+      {
+        "location": "src/components/CameraCaptureModal.tsx:129",
+        "match": "navigator.mediaDevices.getUserMedia",
+        "snippet": "stream = await navigator.mediaDevices.getUserMedia({"
+      },
+      {
+        "location": "src/components/IncidentLocationPicker.tsx:45",
+        "match": "navigator.geolocation",
+        "snippet": "if (typeof navigator === 'undefined' || !navigator.geolocation) {"
+      },
+      {
+        "location": "src/components/IncidentLocationPicker.tsx:55",
+        "match": "navigator.geolocation.getCurrentPosition",
+        "snippet": "navigator.geolocation.getCurrentPosition("
+      },
+      {
+        "location": "src/hooks/useVoiceInput.ts:44",
+        "match": "SpeechRecognition",
+        "snippet": "return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;"
+      },
+      {
+        "location": "src/hooks/useVoiceInput.ts:44",
+        "match": "webkitSpeechRecognition",
+        "snippet": "return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;"
+      },
+      {
+        "location": "src/i18n/LanguageContext.tsx:40",
+        "match": "localStorage",
+        "snippet": "const saved = window.localStorage.getItem(LANG_STORAGE_KEY);"
+      },
+      {
+        "location": "src/i18n/LanguageContext.tsx:54",
+        "match": "localStorage",
+        "snippet": "window.localStorage.setItem(LANG_STORAGE_KEY, lang);"
+      },
+      {
+        "location": "src/lib/imageUtils.ts:9",
+        "match": "localStorage",
+        "snippet": "* Resize and compress an uploaded/pasted image client-side so localStorage"
+      },
+      {
+        "location": "src/services/ai.ts:33",
+        "match": "localStorage",
+        "snippet": "localStorage: ServiceStatus;"
+      },
+      {
+        "location": "src/services/ai.ts:70",
+        "match": "navigator.mediaDevices",
+        "snippet": "Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)"
+      },
+      {
+        "location": "src/services/ai.ts:70",
+        "match": "navigator.mediaDevices.getUserMedia",
+        "snippet": "Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)"
+      },
+      {
+        "location": "src/services/ai.ts:76",
+        "match": "SpeechRecognition",
+        "snippet": "Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)"
+      },
+      {
+        "location": "src/services/ai.ts:76",
+        "match": "webkitSpeechRecognition",
+        "snippet": "Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)"
+      },
+      {
+        "location": "src/services/ai.ts:83",
+        "match": "localStorage",
+        "snippet": "window.localStorage.setItem(testKey, '1');"
+      },
+      {
+        "location": "src/services/ai.ts:84",
+        "match": "localStorage",
+        "snippet": "window.localStorage.removeItem(testKey);"
+      },
+      {
+        "location": "src/services/ai.ts:97",
+        "match": "localStorage",
+        "snippet": "localStorage: localStorageStatus,"
+      },
+      {
+        "location": "src/services/translation.ts:41",
+        "match": "localStorage",
+        "snippet": "const val = window.localStorage.getItem(CACHE_PREFIX + key);"
+      },
+      {
+        "location": "src/services/translation.ts:55",
+        "match": "localStorage",
+        "snippet": "window.localStorage.setItem(CACHE_PREFIX + key, value);"
+      },
+      {
+        "location": "src/services/translation.ts:63",
+        "match": "localStorage",
+        "snippet": "* Uses server-side Gemini /api/translate with localStorage + memory caching"
+      },
+      {
+        "location": "src/store/useJagrikStore.ts:95",
+        "match": "localStorage",
+        "snippet": "const raw = localStorage.getItem(STORAGE_KEY);"
+      },
+      {
+        "location": "src/store/useJagrikStore.ts:177",
+        "match": "localStorage",
+        "snippet": "localStorage.setItem(STORAGE_KEY, JSON.stringify(state));"
+      },
+      {
+        "location": "src/views/AwarenessView.tsx:125",
+        "match": "navigator.clipboard",
+        "snippet": "navigator.clipboard?.writeText(SCAM_OF_THE_WEEK.shareText).catch(() => {});"
+      },
+      {
+        "location": "src/views/CheckView.tsx:2",
+        "match": "jsQR",
+        "snippet": "import jsQR from 'jsqr';"
+      },
+      {
+        "location": "src/views/CheckView.tsx:111",
+        "match": "BarcodeDetector",
+        "snippet": "if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {"
+      },
+      {
+        "location": "src/views/CheckView.tsx:113",
+        "match": "BarcodeDetector",
+        "snippet": "const Detector = (window as any).BarcodeDetector;"
+      },
+      {
+        "location": "src/views/CheckView.tsx:120",
+        "match": "jsQR",
+        "snippet": "// Fallback to jsQR"
+      },
+      {
+        "location": "src/views/CheckView.tsx:125",
+        "match": "jsQR",
+        "snippet": "const decoded = jsQR(imgData.data, imgData.width, imgData.height);"
+      },
+      {
+        "location": "src/views/CheckView.tsx:204",
+        "match": "navigator.clipboard",
+        "snippet": "navigator.clipboard?.writeText(shareText).catch(() => {});"
+      },
+      {
+        "location": "src/views/CheckView.tsx:424",
+        "match": "jsQR",
+        "snippet": "Decoded offline via jsQR canvas scan—no QR link is ever opened automatically."
+      },
+      {
+        "location": "src/views/NearbyScamsView.tsx:58",
+        "match": "localStorage",
+        "snippet": "const saved = window.localStorage.getItem('jagrikone_why_near_me_open');"
+      },
+      {
+        "location": "src/views/NearbyScamsView.tsx:69",
+        "match": "localStorage",
+        "snippet": "window.localStorage.setItem('jagrikone_why_near_me_open', String(next));"
+      },
+      {
+        "location": "src/views/ProfileView.tsx:571",
+        "match": "localStorage",
+        "snippet": "['Local Storage', health.localStorage],"
+      },
+      {
+        "location": "src/views/ReportView.tsx:780",
+        "match": "navigator.clipboard",
+        "snippet": "navigator.clipboard?.writeText(generatedDraft).catch(() => {});"
+      }
+    ]
+  },
+  "summary": {
+    "aiModelsAndSdk": 10,
+    "fetchAndApiRoutes": 22,
+    "externalUrls": 42,
+    "browserApis": 47
+  }
+}

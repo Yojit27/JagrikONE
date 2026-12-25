@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — JagrikONE (Cordon Style)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'dark-surface': '#19272D',
+        'dark-on-surface': '#FFFFFF',
+        'dark-card': '#1F3037',
+        'dark-on-card': '#FFFFFF',
+        'dark-elevated': '#263B43',
+        'dark-on-elevated': '#FFFFFF',
+        'dark-muted': '#ACB9BC',
+        'dark-outline': '#36464C',
+        primary: '#E0FF91',
+        'on-primary': '#19272D',
+        'lime-soft': '#C8E878',
+        'on-lime-soft': '#19272D',
+        danger: '#E5442C',
+        'on-danger': '#06151A',
+        'danger-surface': '#2E1414',
+        'on-danger-surface': '#FFDAD6',
+        safe: '#2E9E6B',
+        'on-safe': '#06151A',
+        'safe-surface': '#122D24',
+        'on-safe-surface': '#C2F0D8',
+      },
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+        headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+        title: ['"Plus Jakarta Sans"', 'sans-serif'],
+        body: ['"Plus Jakarta Sans"', 'sans-serif'],
+        label: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['2.75rem', { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['1.625rem', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['1.375rem', { lineHeight: '1.28', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-lg': ['1.125rem', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['1rem', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['1.0625rem', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['0.9375rem', { lineHeight: '1.55', fontWeight: '400' }],
+        'label-lg': ['0.9375rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'label-md': ['0.875rem', { lineHeight: '1.3', fontWeight: '500' }],
+        'label-sm': ['0.75rem', { lineHeight: '1.3', fontWeight: '500' }],
+        'mono-sm': ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.04em', fontWeight: '600' }],
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '20px',
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes dashFlow { to { stroke-dashoffset: -32; } }
+    @keyframes cubeToLockA {
+      0%, 36% { opacity: 1; transform: scale(1) rotate(0deg); }
+      46%, 86% { opacity: 0; transform: scale(0.84) rotate(10deg); }
+      96%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes cubeToLockB {
+      0%, 36% { opacity: 0; transform: scale(0.84) rotate(-10deg); }
+      46%, 86% { opacity: 1; transform: scale(1) rotate(0deg); }
+      96%, 100% { opacity: 0; transform: scale(0.84) rotate(-10deg); }
+    }
+    .animate-dash-flow { animation: dashFlow 3.2s linear infinite; }
+    .morph-cube { transform-box: fill-box; transform-origin: center; animation: cubeToLockA 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .morph-lock { transform-box: fill-box; transform-origin: center; animation: cubeToLockB 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-dash-flow, .morph-cube, .morph-lock { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto border-x border-dark-outline" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Mobile Top Bar (Single top bar, nothing at bottom) -->
+    <header class="sticky top-0 z-30 bg-dark-surface/95 backdrop-blur border-b border-dark-outline px-page-margin py-3 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-2">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g stroke="#7AD7DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 16V8"></path><path d="M32 47.5V56"></path>
+            <path d="M26 18V12H16"></path><path d="M21 24H12V18"></path><path d="M21 32H10"></path><path d="M22 38H12V44"></path><path d="M26 44V51H16"></path>
+            <path d="M38 18V12H48"></path><path d="M43 24H52V18"></path><path d="M43 32H54"></path><path d="M42 38H52V44"></path><path d="M38 44V51H48"></path>
+          </g>
+          <g fill="#7AD7DF">
+            <circle cx="32" cy="6" r="2.3"></circle><circle cx="32" cy="58" r="2.3"></circle>
+            <circle cx="14" cy="12" r="2.3"></circle><circle cx="12" cy="16" r="2.3"></circle><circle cx="8" cy="32" r="2.3"></circle><circle cx="12" cy="46" r="2.3"></circle><circle cx="14" cy="51" r="2.3"></circle>
+            <circle cx="50" cy="12" r="2.3"></circle><circle cx="52" cy="16" r="2.3"></circle><circle cx="56" cy="32" r="2.3"></circle><circle cx="52" cy="46" r="2.3"></circle><circle cx="50" cy="51" r="2.3"></circle>
+          </g>
+          <path d="M32 16L43 20.5V30.5C43 38.5 38.2 44.8 32 47.5C25.8 44.8 21 38.5 21 30.5V20.5L32 16Z" fill="#1F3037" stroke="#E0FF91" stroke-width="2.5" stroke-linejoin="round"></path>
+          <circle cx="32" cy="29" r="3.2" fill="#E0FF91"></circle>
+          <path d="M30.4 31.5H33.6L34.4 38H29.6L30.4 31.5Z" fill="#E0FF91"></path>
+        </svg>
+        <span class="font-headline text-title-lg tracking-tight text-dark-on-surface">JagrikONE</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" onclick="document.getElementById(&#39;lang-modal&#39;).hidden = false" aria-label="Choose language" class="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-full bg-dark-card border border-dark-outline text-dark-on-card font-mono text-mono-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">language</span>
+          <span>EN</span>
+        </button>
+        <a href="#profile" aria-label="Profile" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-card border border-dark-outline text-dark-on-card">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+        </a>
+        <button type="button" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = false" aria-label="Open menu" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-card border border-primary/50 text-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex flex-col divide-y divide-dark-outline">
+      <!-- Hero Section with Cube <-> Lock Morph -->
+      <section class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <a href="#profile" class="inline-flex items-center gap-2 w-fit px-3 py-1.5 rounded-full bg-dark-elevated border border-primary/45">
+              <span class="w-2 h-2 rounded-full bg-primary"></span>
+              <span class="font-label text-label-md text-dark-on-surface">Hello, <span class="text-primary">Aarav Sharma</span></span>
+            </a>
+            <span class="inline-flex items-center gap-1.5 w-fit px-3 py-1 rounded-full bg-dark-card border border-dark-outline font-mono text-mono-sm text-dark-muted">
+              <span class="material-symbols-outlined text-label-md text-primary" aria-hidden="true">lock</span>
+              <span>CHECK · REPORT · FOLLOW UP</span>
+            </span>
+          </div>
+          <svg width="56" height="56" viewBox="0 0 180 180" fill="none" aria-hidden="true" class="shrink-0">
+            <g class="morph-cube">
+              <path d="M90 22L148 56V124L90 158L32 124V56L90 22Z" stroke="#36464C" stroke-width="3"></path>
+              <path d="M90 40L132 65V115L90 140L48 115V65L90 40Z" stroke="#E0FF91" stroke-width="3" stroke-dasharray="6 6" class="animate-dash-flow"></path>
+              <rect x="80" y="80" width="20" height="20" fill="#E0FF91"></rect>
+            </g>
+            <g class="morph-lock">
+              <path d="M62 76V56C62 40.536 74.536 28 90 28C105.464 28 118 40.536 118 56V76" stroke="#E0FF91" stroke-width="4" stroke-dasharray="6 6" class="animate-dash-flow"></path>
+              <rect x="46" y="76" width="88" height="70" rx="8" stroke="#E0FF91" stroke-width="3" fill="#1F3037"></rect>
+              <circle cx="90" cy="108" r="10" fill="#E0FF91"></circle>
+              <rect x="87" y="114" width="6" height="14" rx="2" fill="#E0FF91"></rect>
+            </g>
+          </svg>
+        </div>
+        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface text-balance">Got a suspicious call, link or message?</h1>
+        <p class="font-body text-body-md text-dark-muted">Paste it or upload a screenshot. We check for common scam signs in seconds.</p>
+        <button type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-lime-soft">
+          <span>Check it now</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+        </button>
+      </section>
+
+      <!-- Emergency Critical Banner -->
+      <a href="#emergency" class="bg-danger-surface text-on-danger-surface border-y border-danger p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-mono text-mono-sm text-on-danger-surface uppercase">Critical · Dial 1930</span>
+          <span class="font-title text-title-md text-on-danger-surface">Already lost money? Get help</span>
+        </div>
+        <span class="material-symbols-outlined text-headline-md text-danger shrink-0" aria-hidden="true">emergency</span>
+      </a>
+
+      <!-- Quick Actions Grid -->
+      <section class="grid grid-cols-3 divide-x divide-dark-outline bg-dark-card">
+        <a href="#check" class="p-gutter-md flex flex-col items-center gap-gutter-xs text-center hover:bg-dark-elevated">
+          <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">search_check</span>
+          <span class="font-label text-label-md text-dark-on-card">Check</span>
+        </a>
+        <a href="#report" class="p-gutter-md flex flex-col items-center gap-gutter-xs text-center hover:bg-dark-elevated">
+          <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">flag</span>
+          <span class="font-label text-label-md text-dark-on-card">Report</span>
+        </a>
+        <a href="#cases" class="p-gutter-md flex flex-col items-center gap-gutter-xs text-center hover:bg-dark-elevated">
+          <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">folder_open</span>
+          <span class="font-label text-label-md text-dark-on-card">My cases</span>
+        </a>
+      </section>
+
+      <!-- Our Procedure Section -->
+      <section id="procedure" class="p-gutter-lg flex flex-col gap-gutter-sm bg-dark-surface">
+        <span class="font-mono text-mono-sm text-primary uppercase">Our procedure</span>
+        <h2 class="font-headline text-headline-md text-dark-on-surface">4 calm steps from alert to action</h2>
+        <div class="grid grid-cols-1 gap-gutter-xs pt-gutter-xs">
+          <div class="p-gutter-sm rounded-sm bg-dark-card border border-dark-outline flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-primary">01</span>
+            <span class="font-body text-body-md text-dark-on-card">Paste link, SMS, or QR screenshot</span>
+          </div>
+          <div class="p-gutter-sm rounded-sm bg-dark-card border border-dark-outline flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-primary">02</span>
+            <span class="font-body text-body-md text-dark-on-card">Review plain-language scam signals</span>
+          </div>
+          <div class="p-gutter-sm rounded-sm bg-dark-card border border-dark-outline flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-primary">03</span>
+            <span class="font-body text-body-md text-dark-on-card">Check corroborated community reports</span>
+          </div>
+          <div class="p-gutter-sm rounded-sm bg-dark-card border border-dark-outline flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-primary">04</span>
+            <span class="font-body text-body-md text-dark-on-card">Prepare report &amp; track 6-stage follow-up</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scam of the Week -->
+      <article class="p-gutter-lg flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-primary uppercase">Scam of the week</span>
+          <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">campaign</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-dark-on-surface">Fake electricity cut-off SMS</h2>
+        <p class="font-body text-body-md text-dark-muted">Scammers send urgent messages saying power will be cut tonight unless you pay via a short link.</p>
+      </article>
+
+      <!-- Scams Near You Teaser -->
+      <article class="p-gutter-lg flex items-center justify-between gap-gutter-md bg-dark-card">
+        <div class="flex flex-col gap-1">
+          <span class="font-title text-title-md text-dark-on-card">Scams near you</span>
+          <span class="font-body text-label-md text-dark-muted">18 independent reports of fake bill links</span>
+        </div>
+        <span class="px-2.5 py-1 rounded-sm bg-safe text-on-safe font-mono text-mono-sm uppercase shrink-0">Corroborated</span>
+      </article>
+    </main>
+  </div>
+
+  <!-- Top-Triggered Slide-Out Sidebar Drawer -->
+  <div id="mobile-sidebar" hidden class="fixed inset-0 z-50 bg-dark-surface/85 flex justify-end">
+    <nav aria-label="Sidebar navigation" class="w-72 max-w-[82vw] h-full bg-dark-card border-l border-dark-outline p-gutter-lg flex flex-col gap-gutter-sm overflow-y-auto">
+      <div class="flex items-center justify-between pb-gutter-sm border-b border-dark-outline">
+        <span class="font-mono text-mono-sm text-primary uppercase">Navigation</span>
+        <button type="button" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" aria-label="Close menu" class="w-9 h-9 rounded-full bg-dark-elevated border border-dark-outline text-dark-on-elevated flex items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <a href="#home" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full bg-dark-elevated border border-primary/40 text-primary flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>Home</a>
+      <a href="#check" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">verified_user</span>Check</a>
+      <a href="#report" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">flag</span>Report</a>
+      <a href="#cases" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">folder_open</span>My Cases</a>
+      <a href="#nearby" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">location_on</span>Nearby Scams</a>
+      <a href="#threat-map" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">map</span>Threat Map</a>
+      <a href="#awareness" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">school</span>Awareness</a>
+      <a href="#procedure" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">account_tree</span>Our Procedure</a>
+      <a href="#help" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">chat</span>Help</a>
+      <a href="#profile" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = true" class="px-4 py-2.5 rounded-full text-dark-on-card hover:bg-dark-elevated flex items-center gap-3 font-label text-label-md"><span class="material-symbols-outlined text-title-md text-dark-muted" aria-hidden="true">person</span>Profile &amp; Settings</a>
+    </nav>
+  </div>
+
+  <!-- Language Picker Modal -->
+  <div id="lang-modal" hidden class="fixed inset-0 z-50 bg-dark-surface/90 flex items-center justify-center p-gutter-md">
+    <div class="w-full max-w-md rounded-sm bg-dark-card border border-dark-outline p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-dark-on-card">Choose language</h2>
+        <button type="button" onclick="document.getElementById(&#39;lang-modal&#39;).hidden = true" aria-label="Close" class="w-9 h-9 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated flex items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <input type="search" placeholder="Search language..." class="w-full min-h-11 px-4 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md">
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" class="p-3 rounded-sm bg-primary text-on-primary font-label text-label-md text-left">English</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">हिंदी</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">বাংলা</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">मराठी</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">తెలుగు</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">தமிழ்</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ગુજરાતી</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ಕನ್ನಡ</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">മലയാളം</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ਪੰਜਾਬੀ</button>
+        <button type="button" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-left">ଓଡ଼ିଆ</button>
+        <button type="button" dir="rtl" class="p-3 rounded-sm bg-dark-elevated text-dark-on-elevated border border-dark-outline font-label text-label-md text-right">اردو</button>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>
