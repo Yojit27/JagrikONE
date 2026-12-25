@@ -32,24 +32,29 @@ export function OnboardingView({
   return (
     <div className="h-dvh w-full overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col bg-dark-surface text-dark-on-surface">
       {/* Compact Sticky Header (matches AuthView.tsx) */}
-      <header className="sticky top-0 z-30 h-14 shrink-0 w-full px-4 sm:px-8 lg:px-10 bg-dark-surface/95 backdrop-blur border-b border-dark-outline flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <CircuitShieldLogo size={24} />
-          <span className="font-headline text-title-md sm:text-title-lg tracking-tight text-dark-on-surface truncate">
+      <header className="sticky top-0 z-30 h-[52px] md:h-16 shrink-0 w-full px-3 sm:px-5 md:px-6 lg:px-10 bg-dark-surface/95 backdrop-blur border-b border-dark-outline flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
+          <span className="hidden md:inline-flex shrink-0">
+            <CircuitShieldLogo size={30} />
+          </span>
+          <span className="inline-flex md:hidden shrink-0">
+            <CircuitShieldLogo size={22} />
+          </span>
+          <span className="font-headline text-[14px] font-semibold md:text-title-lg tracking-tight text-dark-on-surface truncate">
             Jagrik<span className="text-primary">ONE</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="h-8 px-2.5 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-dark-muted uppercase flex items-center whitespace-nowrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span className="h-8 md:h-9 px-2 md:px-3 rounded-sm bg-dark-card border border-dark-outline font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-dark-muted uppercase flex items-center whitespace-nowrap">
             {t('onboard.stepChip')}
           </span>
           <button
             type="button"
             onClick={onOpenEmergency}
-            className="h-8 px-2.5 sm:px-3 rounded-sm bg-danger text-on-danger font-mono text-[11px] uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center gap-1 whitespace-nowrap"
+            className="h-8 md:h-9 px-2.5 md:px-3 rounded-sm bg-danger text-on-danger font-mono text-[10px] md:text-[11.5px] uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center gap-1 whitespace-nowrap"
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[15px] md:text-[16px]" aria-hidden="true">
               emergency
             </span>
             <span className="hidden sm:inline">{t('auth.emergencyBtn')}</span>
@@ -59,8 +64,8 @@ export function OnboardingView({
       </header>
 
       {/* Centered Single-Viewport Architectural Setup Card */}
-      <main className="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-6">
-        <div className="view-enter relative w-full max-w-4xl bg-dark-card border border-dark-outline rounded-sm p-5 sm:p-7 flex flex-col gap-5">
+      <main className="flex-1 min-h-0 flex items-start sm:items-center justify-center p-3 sm:p-5 md:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="view-enter relative w-full max-w-4xl bg-dark-card border border-dark-outline rounded-sm p-3 sm:p-5 md:p-7 flex flex-col gap-3 sm:gap-4 md:gap-5">
           {/* Chamfered lime corner ticks */}
           <span
             aria-hidden="true"
@@ -72,27 +77,27 @@ export function OnboardingView({
           />
 
           {/* Top Intro */}
-          <div className="flex flex-col gap-1 border-b border-dark-outline pb-4">
-            <span className="font-mono text-[11px] text-primary uppercase tracking-widest">
+          <div className="flex flex-col gap-1 border-b border-dark-outline pb-3 md:pb-4">
+            <span className="font-mono text-[10px] md:text-[11.5px] text-primary uppercase tracking-[0.06em]">
               {t('onboard.welcomePrefix')} {displayName.toUpperCase()}
             </span>
-            <h1 className="font-headline text-xl sm:text-2xl lg:text-[26px] leading-tight text-dark-on-card">
+            <h1 className="font-headline text-[20px] sm:text-[24px] md:text-[28px] lg:text-[32px] leading-[1.18] tracking-[-0.02em] font-semibold text-dark-on-card">
               {t('onboard.headline')}
             </h1>
           </div>
 
           {/* Section A — Language (12 Indian Languages) */}
-          <section className="flex flex-col gap-2.5">
+          <section className="flex flex-col gap-2 md:gap-2.5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-mono text-[11px] uppercase tracking-wider text-dark-muted">
+              <h2 className="font-mono text-[10px] md:text-[11.5px] uppercase tracking-[0.05em] text-dark-muted">
                 {t('onboard.langTitle')}
               </h2>
-              <span className="font-mono text-[10px] text-primary uppercase">
+              <span className="font-mono text-[10px] md:text-[11px] text-primary uppercase">
                 {LANGUAGES.find((l) => l.code === languageCode)?.shortLabel || 'EN'}
               </span>
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {LANGUAGES.map((item) => {
                 const selected = languageCode === item.code;
                 return (
@@ -102,13 +107,13 @@ export function OnboardingView({
                     dir={item.dir || 'ltr'}
                     aria-pressed={selected}
                     onClick={() => onSelectLanguage(item.code)}
-                    className={`h-10 px-2.5 rounded-sm border flex items-center justify-between gap-1.5 text-left transition-colors ${
+                    className={`h-9 md:h-11 px-2.5 md:px-3 rounded-sm border flex items-center justify-between gap-1.5 text-left transition-colors ${
                       selected
                         ? 'bg-primary text-on-primary border-primary font-semibold'
                         : 'bg-dark-surface border-dark-outline text-dark-on-surface hover:border-primary'
                     }`}
                   >
-                    <span className="font-label text-xs sm:text-[13px] truncate">
+                    <span className="font-label text-[12px] md:text-[14px] truncate">
                       {item.nativeName}
                     </span>
                     <span
@@ -136,7 +141,7 @@ export function OnboardingView({
                 type="button"
                 aria-pressed={theme === 'dark'}
                 onClick={() => onSelectTheme('dark')}
-                className={`p-3 sm:p-3.5 rounded-sm border text-left flex items-center gap-3 transition-colors ${
+                className={`p-3 sm:p-3.5 rounded-sm border text-left flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 transition-colors ${
                   theme === 'dark'
                     ? 'bg-dark-elevated border-primary ring-1 ring-primary'
                     : 'bg-dark-surface border-dark-outline hover:border-primary'
@@ -179,7 +184,7 @@ export function OnboardingView({
                 type="button"
                 aria-pressed={theme === 'light'}
                 onClick={() => onSelectTheme('light')}
-                className={`p-3 sm:p-3.5 rounded-sm border text-left flex items-center gap-3 transition-colors ${
+                className={`p-3 sm:p-3.5 rounded-sm border text-left flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 transition-colors ${
                   theme === 'light'
                     ? 'bg-dark-elevated border-primary ring-1 ring-primary'
                     : 'bg-dark-surface border-dark-outline hover:border-primary'
@@ -224,7 +229,7 @@ export function OnboardingView({
             <button
               type="button"
               onClick={onSkip}
-              className="h-10 px-4 rounded-sm font-label text-sm text-dark-muted hover:text-dark-on-surface transition-colors"
+              className="min-h-11 sm:h-10 px-4 rounded-sm font-label text-sm text-dark-muted hover:text-dark-on-surface transition-colors"
             >
               {t('onboard.skip')}
             </button>
@@ -232,7 +237,7 @@ export function OnboardingView({
             <button
               type="button"
               onClick={onComplete}
-              className="h-10 px-5 rounded-sm bg-primary text-on-primary font-label text-sm font-semibold hover:bg-lime-soft transition-colors flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-11 sm:h-10 px-5 rounded-sm bg-primary text-on-primary font-label text-sm font-semibold hover:bg-lime-soft transition-colors flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>{t('onboard.continue')}</span>
               <span aria-hidden="true">↗</span>

@@ -65,7 +65,13 @@ export default function App() {
   const [showAuthScreen, setShowAuthScreen] = useState(false);
   const [gpsState, setGpsState] = useState<GpsState>(INITIAL_GPS_STATE);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [emergencyBank, setEmergencyBank] = useState<string | undefined>(undefined);
   const [langModalOpen, setLangModalOpen] = useState(false);
+
+  const openEmergency = (bankName?: string) => {
+    setEmergencyBank(typeof bankName === 'string' && bankName.trim() ? bankName.trim() : undefined);
+    setEmergencyOpen(true);
+  };
   const [tabPreset, setTabPreset] = useState<string | undefined>(undefined);
   const [mapScope, setMapScope] = useState<RadiusScope>('500m');
   const [centerLocality, setCenterLocality] = useState<DemoLocality>(DEFAULT_LOCALITY);
@@ -300,7 +306,7 @@ export default function App() {
             communityReports={store.communityReports}
             fallbackCenter={effectiveLocality}
             onSelectTab={(tab) => handleSelectTab(tab)}
-            onOpenEmergency={() => setEmergencyOpen(true)}
+            onOpenEmergency={openEmergency}
             onCreateCase={(newCase, communityReport) =>
               store.addCase(newCase, communityReport)
             }
@@ -347,7 +353,7 @@ export default function App() {
             fallbackCenter={effectiveLocality}
             prefill={reportPrefill}
             onClearPrefill={() => setReportPrefill(null)}
-            onOpenEmergency={() => setEmergencyOpen(true)}
+            onOpenEmergency={openEmergency}
             onCreateCase={(newCase, communityReport) => {
               store.addCase(newCase, communityReport);
               handleSelectTab('cases');
@@ -363,7 +369,7 @@ export default function App() {
             onAddEvidence={store.addEvidenceToCase}
             onDeleteEvidence={store.deleteEvidenceFromCase}
             onToggleEvidenceBlur={store.toggleEvidenceBlur}
-            onOpenEmergency={() => setEmergencyOpen(true)}
+            onOpenEmergency={openEmergency}
             onNewReport={() => handleSelectTab('report')}
             onAwardFollowUp={() =>
               store.awardPoints('follow_up', 10, 3, 'followUpsRecorded', 'Case follow-up logged')
@@ -389,6 +395,14 @@ export default function App() {
               handleSelectTab('report');
             }}
             onOpenThreatMap={() => handleSelectTab('map')}
+            onRefresh={() =>
+              store.refreshCommunityReports({
+                userLat: gpsState.status === 'granted' ? gpsState.lat : null,
+                userLng: gpsState.status === 'granted' ? gpsState.lng : null,
+                radiusMeters: mapScope === '500m' ? 500 : null,
+                force: true,
+              })
+            }
           />
         )}
 
@@ -503,7 +517,11 @@ export default function App() {
       {/* 100% Static Zero-AI Red Emergency 1930 Panel */}
       <EmergencyPanel
         open={emergencyOpen}
-        onClose={() => setEmergencyOpen(false)}
+        affectedBank={emergencyBank}
+        onClose={() => {
+          setEmergencyOpen(false);
+          setEmergencyBank(undefined);
+        }}
         onPrepareCase={() => {
           setReportPrefill({
             description: 'Emergency 1930 checklist opened. Recording details calmly.',

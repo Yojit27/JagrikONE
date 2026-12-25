@@ -243,6 +243,11 @@ const LADDER_STAGES: LadderStageDetail[] = [
 export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
   const { t } = useLanguage();
   const [selectedStageNum, setSelectedStageNum] = useState<number | null>(1);
+  const [mobileTab, setMobileTab] = useState<'ladder' | 'journey' | 'pillars'>('ladder');
+  const [expandedJourneyNum, setExpandedJourneyNum] = useState<string | null>(null);
+  const [openDetailCell, setOpenDetailCell] = useState<'happens' | 'sees' | 'why' | 'guard'>(
+    'happens'
+  );
 
   const selectedStage =
     selectedStageNum !== null
@@ -268,50 +273,93 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline">
       {/* Header */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm">
-        <span className="font-mono text-mono-sm text-primary uppercase">
+      <section className="px-3.5 py-3 sm:p-6 md:p-8 lg:p-10 flex flex-col gap-1.5 sm:gap-gutter-sm">
+        <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
           {t('proc.eyebrow')}
         </span>
-        <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-dark-on-surface text-balance">
+        <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-surface text-balance">
           {t('proc.title')}
         </h1>
-        <p className="font-body text-body-md text-dark-muted max-w-3xl">
+        <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted max-w-3xl">
           {t('proc.sub')}
         </p>
       </section>
 
+      {/* Mobile-only 1-row sub-tab bar */}
+      <div className="md:hidden sticky top-[52px] sm:top-14 z-20 px-3 py-2 bg-dark-card/95 backdrop-blur border-b border-dark-outline">
+        <div
+          role="tablist"
+          aria-label="Procedure sections"
+          className="grid grid-cols-3 gap-1 p-1 rounded-full bg-dark-surface border border-dark-outline"
+        >
+          {(
+            [
+              ['ladder', 'Ladder'],
+              ['journey', 'Journey'],
+              ['pillars', 'Pillars'],
+            ] as const
+          ).map(([id, label]) => {
+            const active = mobileTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(id)}
+                className={`h-8 px-2 rounded-full font-mono text-[11px] font-medium transition-colors truncate ${
+                  active
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-dark-muted hover:text-dark-on-surface'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* 3 Core Promises */}
-      <section className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-dark-outline bg-dark-card">
+      <section
+        className={`${
+          mobileTab === 'pillars' ? 'grid' : 'hidden md:grid'
+        } grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-dark-outline bg-dark-card`}
+      >
         {[
           [t('proc.p1Title'), t('proc.p1Desc')],
           [t('proc.p2Title'), t('proc.p2Desc')],
           [t('proc.p3Title'), t('proc.p3Desc')],
         ].map(([title, desc]) => (
-          <div key={title} className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-2">
-            <span className="font-mono text-mono-sm text-primary uppercase">{title}</span>
-            <p className="font-body text-body-md text-dark-on-card">{desc}</p>
+          <div key={title} className="p-3 sm:p-4 md:p-5 lg:p-6 lg:p-gutter-xl flex flex-col gap-1 sm:gap-2">
+            <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">{title}</span>
+            <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-on-card">{desc}</p>
           </div>
         ))}
       </section>
 
       {/* 4 Interconnected Pillars Loop */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
-        <h2 className="font-headline text-headline-md text-dark-on-surface">
+      <section
+        className={`${
+          mobileTab === 'pillars' ? 'flex' : 'hidden md:flex'
+        } px-3.5 py-3 sm:p-6 md:p-8 lg:p-10 flex-col gap-2.5 sm:gap-3 md:gap-4 lg:gap-5`}
+      >
+        <h2 className="font-headline text-[15px] sm:text-[18px] md:text-[22px] lg:text-[26px] leading-[1.25] font-semibold text-dark-on-surface">
           {t('proc.pillarsTitle')}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-gutter-sm">
           {[
             ['Pillar 1', 'Community Intelligence', 'Coarse area/pincode maps, 24-hour accumulation & dispatch bundles, 5-input confidence.'],
             ['Pillar 2', 'Check & Incident Assistant', 'Scam checker, static link inspection, severity engine, and authority routing.'],
             ['Pillar 3', 'Accountability Ladder', '6 neutral statuses, evidence vault, Stage 4 citizen approval, RTI honest limits.'],
             ['Pillar 4', 'Prevention & Awareness', '9 scam scripts, 7 Golden Rules, quizzes, Senior Mode, and Family Circle.'],
           ].map(([p, title, body]) => (
-            <article key={p} className="p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-2">
-              <span className="font-mono text-mono-sm text-primary uppercase">{p}</span>
-              <h3 className="font-title text-title-lg text-dark-on-card">
+            <article key={p} className="p-3 sm:p-4 md:p-5 lg:p-6 rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-1.5 sm:gap-2">
+              <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">{p}</span>
+              <h3 className="font-title text-[13.5px] sm:text-[14.5px] md:text-[16px] lg:text-title-lg leading-[1.3] font-semibold text-dark-on-card">
                 <AutoTranslate text={title} />
               </h3>
-              <p className="font-body text-body-md text-dark-muted">
+              <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted">
                 <AutoTranslate text={body} />
               </p>
             </article>
@@ -320,45 +368,84 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
       </section>
 
       {/* 8-Step End-to-End Citizen Journey */}
-      <section className="p-gutter-lg lg:p-gutter-xl bg-dark-card flex flex-col gap-gutter-md">
-        <h2 className="font-headline text-headline-md text-dark-on-card">
+      <section
+        className={`${
+          mobileTab === 'journey' ? 'flex' : 'hidden md:flex'
+        } px-3.5 py-3 sm:p-6 md:p-8 lg:p-10 bg-dark-card flex-col gap-2.5 sm:gap-3 md:gap-4 lg:gap-5`}
+      >
+        <h2 className="font-headline text-[15px] sm:text-[18px] md:text-[22px] lg:text-[26px] leading-[1.25] font-semibold text-dark-on-card">
           {t('proc.journeyTitle')}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xs">
-          {JOURNEY_STEPS.map(([num, label, desc]) => (
-            <div key={num} className="p-gutter-md rounded-sm bg-dark-surface border border-dark-outline flex flex-col gap-1">
-              <div className="flex items-center justify-between">
-                <span className="font-title text-title-md text-dark-on-surface">
-                  <AutoTranslate text={label} />
-                </span>
-                <span className="font-mono text-mono-sm text-primary">{num}</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-gutter-xs">
+          {JOURNEY_STEPS.map(([num, label, desc]) => {
+            const isOpen = expandedJourneyNum === num;
+            return (
+              <div
+                key={num}
+                className="rounded-sm bg-dark-surface border border-dark-outline flex flex-col md:p-5 md:gap-1 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setExpandedJourneyNum(isOpen ? null : num)}
+                  className="md:hidden w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono text-[11px] text-primary shrink-0">{num}</span>
+                    <span className="font-title text-[13px] font-semibold text-dark-on-surface truncate">
+                      <AutoTranslate text={label} />
+                    </span>
+                  </div>
+                  <span
+                    className={`material-symbols-outlined text-[18px] text-dark-muted shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-primary' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    expand_more
+                  </span>
+                </button>
+                <div className="hidden md:flex items-center justify-between">
+                  <span className="font-title text-title-md text-dark-on-surface">
+                    <AutoTranslate text={label} />
+                  </span>
+                  <span className="font-mono text-mono-sm text-primary">{num}</span>
+                </div>
+                <p
+                  className={`${
+                    isOpen ? 'block px-3 pb-2.5 pt-1 border-t border-dark-outline/60' : 'hidden'
+                  } md:block md:p-0 md:border-t-0 font-label text-label-sm text-dark-muted`}
+                >
+                  <AutoTranslate text={desc} />
+                </p>
               </div>
-              <p className="font-label text-label-sm text-dark-muted">
-                <AutoTranslate text={desc} />
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
       {/* Interactive 6-Stage Escalation Ladder */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md min-w-0">
+      <section
+        className={`${
+          mobileTab === 'ladder' ? 'flex' : 'hidden md:flex'
+        } p-3.5 sm:p-gutter-lg lg:p-gutter-xl flex-col gap-3 sm:gap-gutter-md min-w-0`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h2 className="font-headline text-headline-md text-dark-on-surface">
+            <h2 className="font-headline text-[16px] md:text-headline-md text-dark-on-surface">
               {t('proc.ladderTitle')}
             </h2>
-            <p className="font-mono text-mono-sm text-dark-muted">
+            <p className="font-mono text-[10.5px] md:text-mono-sm text-dark-muted">
               {t('proc.ladderSub')}
             </p>
           </div>
-          <span className="font-mono text-mono-sm text-dark-muted">
+          <span className="hidden md:inline font-mono text-mono-sm text-dark-muted">
             Guidance milestones · Not statutory deadlines
           </span>
         </div>
 
-        {/* Sliding oval pill stage selector (synced bidirectionally with stair-step blocks) */}
-        <div className="min-w-0">
+        {/* Sliding oval pill stage selector (desktop/tablet; mobile uses compact 3x2 chips below) */}
+        <div className="hidden md:block min-w-0">
           <SlidingPillTabs
             ariaLabel="Escalation stage quick selector"
             activeId={selectedStageNum !== null ? String(selectedStageNum) : ''}
@@ -374,11 +461,11 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
           />
         </div>
 
-        {/* Stair-step selector: 2x3 compact grid on mobile, 6 stair-steps on md+ */}
+        {/* Stair-step selector: 3x2 compact grid on mobile, 6 stair-steps on md+ */}
         <div
           role="group"
           aria-label="6-stage escalation ladder selector"
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-gutter-xs md:items-end pt-gutter-xs min-w-0"
+          className="grid grid-cols-3 md:grid-cols-6 gap-1.5 md:gap-gutter-xs md:items-end pt-gutter-xs min-w-0"
         >
           {LADDER_STAGES.map((stage) => {
             const isSelected = selectedStageNum === stage.num;
@@ -389,7 +476,7 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
                 role="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedStageNum(stage.num)}
-                className={`relative min-h-[84px] ${stage.heightClass} p-gutter-sm rounded-sm border transition-all duration-200 flex flex-col justify-between text-left overflow-hidden focus:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
+                className={`relative min-h-[60px] md:min-h-[84px] ${stage.heightClass} p-2 md:p-gutter-sm rounded-sm border transition-all duration-200 flex flex-col justify-between text-left overflow-hidden focus:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
                   isSelected
                     ? 'border-primary bg-dark-elevated shadow-[0_0_0_1px_rgba(224,255,145,0.22)]'
                     : 'border-dark-outline bg-dark-card hover:border-primary/60 hover:bg-dark-elevated/40'
@@ -444,7 +531,7 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
             className="view-enter rounded-sm bg-dark-card border border-dark-outline overflow-hidden flex flex-col min-w-0"
           >
             {/* Header Bar */}
-            <div className="px-gutter-lg py-gutter-md bg-dark-surface/70 border-b border-dark-outline flex flex-col gap-gutter-sm">
+            <div className="px-4 sm:px-gutter-lg py-4 sm:py-gutter-md bg-dark-surface/70 border-b border-dark-outline flex flex-col gap-gutter-sm">
               <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="px-2.5 py-1 rounded-sm bg-primary/15 border border-primary/50 font-mono text-mono-sm text-primary tabular-nums uppercase">
@@ -469,14 +556,14 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
                   <button
                     type="button"
                     onClick={goPrev}
-                    className="min-h-8 px-2.5 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-dark-on-card hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+                    className="min-h-10 sm:min-h-8 px-3 sm:px-2.5 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-dark-on-card hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
                   >
                     ← {t('proc.prevStage')}
                   </button>
                   <button
                     type="button"
                     onClick={goNext}
-                    className="min-h-8 px-2.5 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-dark-on-card hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+                    className="min-h-10 sm:min-h-8 px-3 sm:px-2.5 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-dark-on-card hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
                   >
                     {t('proc.nextStage')} →
                   </button>
@@ -485,7 +572,7 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
                     onClick={() => setSelectedStageNum(null)}
                     aria-label="Close stage detail"
                     title="Close detail panel"
-                    className="w-8 h-8 rounded-sm bg-dark-card border border-dark-outline text-dark-muted hover:border-primary hover:text-primary inline-flex items-center justify-center shrink-0"
+                    className="w-10 h-10 sm:w-8 sm:h-8 rounded-sm bg-dark-card border border-dark-outline text-dark-muted hover:border-primary hover:text-primary inline-flex items-center justify-center shrink-0"
                   >
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                       close
@@ -504,14 +591,36 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
               </div>
             </div>
 
-            {/* 2x2 Architectural Breakdown Grid */}
+            {/* 2x2 Architectural Breakdown Grid (accordions on < md, all open on md+) */}
             <div className="grid grid-cols-1 md:grid-cols-2">
               {/* Cell 1: What happens */}
-              <div className="p-gutter-lg border-b border-dark-outline md:border-r flex flex-col gap-2 min-w-0">
-                <span className="font-mono text-mono-sm text-primary uppercase">
+              <div className="p-3 md:p-gutter-lg border-b border-dark-outline md:border-r flex flex-col gap-2 min-w-0">
+                <button
+                  type="button"
+                  aria-expanded={openDetailCell === 'happens'}
+                  onClick={() => setOpenDetailCell('happens')}
+                  className="md:hidden w-full flex items-center justify-between text-left"
+                >
+                  <span className="font-mono text-[11px] text-primary uppercase">
+                    {t('proc.whatHappens')}
+                  </span>
+                  <span
+                    className={`material-symbols-outlined text-[18px] text-dark-muted transition-transform ${
+                      openDetailCell === 'happens' ? 'rotate-180 text-primary' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    expand_more
+                  </span>
+                </button>
+                <span className="hidden md:inline font-mono text-mono-sm text-primary uppercase">
                   {t('proc.whatHappens')}
                 </span>
-                <p className="font-body text-body-md text-dark-on-card leading-relaxed">
+                <p
+                  className={`${
+                    openDetailCell === 'happens' ? 'block' : 'hidden md:block'
+                  } font-body text-[12.5px] md:text-body-md text-dark-on-card leading-relaxed`}
+                >
                   {typeof selectedStage.whatHappens === 'string' ? (
                     <AutoTranslate text={selectedStage.whatHappens} />
                   ) : (
@@ -521,11 +630,33 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
               </div>
 
               {/* Cell 2: What the citizen sees */}
-              <div className="p-gutter-lg border-b border-dark-outline flex flex-col gap-2 min-w-0">
-                <span className="font-mono text-mono-sm text-primary uppercase">
+              <div className="p-3 md:p-gutter-lg border-b border-dark-outline flex flex-col gap-2 min-w-0">
+                <button
+                  type="button"
+                  aria-expanded={openDetailCell === 'sees'}
+                  onClick={() => setOpenDetailCell('sees')}
+                  className="md:hidden w-full flex items-center justify-between text-left"
+                >
+                  <span className="font-mono text-[11px] text-primary uppercase">
+                    {t('proc.whatCitizenSees')}
+                  </span>
+                  <span
+                    className={`material-symbols-outlined text-[18px] text-dark-muted transition-transform ${
+                      openDetailCell === 'sees' ? 'rotate-180 text-primary' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    expand_more
+                  </span>
+                </button>
+                <span className="hidden md:inline font-mono text-mono-sm text-primary uppercase">
                   {t('proc.whatCitizenSees')}
                 </span>
-                <p className="font-body text-body-md text-dark-on-card leading-relaxed">
+                <p
+                  className={`${
+                    openDetailCell === 'sees' ? 'block' : 'hidden md:block'
+                  } font-body text-[12.5px] md:text-body-md text-dark-on-card leading-relaxed`}
+                >
                   {typeof selectedStage.whatCitizenSees === 'string' ? (
                     <AutoTranslate text={selectedStage.whatCitizenSees} />
                   ) : (
@@ -535,32 +666,78 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
               </div>
 
               {/* Cell 3: Why it exists */}
-              <div className="p-gutter-lg border-b md:border-b-0 border-dark-outline md:border-r flex flex-col gap-2 min-w-0">
-                <span className="font-mono text-mono-sm text-dark-muted uppercase">
+              <div className="p-3 md:p-gutter-lg border-b md:border-b-0 border-dark-outline md:border-r flex flex-col gap-2 min-w-0">
+                <button
+                  type="button"
+                  aria-expanded={openDetailCell === 'why'}
+                  onClick={() => setOpenDetailCell('why')}
+                  className="md:hidden w-full flex items-center justify-between text-left"
+                >
+                  <span className="font-mono text-[11px] text-dark-muted uppercase">
+                    {t('proc.whyItExists')}
+                  </span>
+                  <span
+                    className={`material-symbols-outlined text-[18px] text-dark-muted transition-transform ${
+                      openDetailCell === 'why' ? 'rotate-180 text-primary' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    expand_more
+                  </span>
+                </button>
+                <span className="hidden md:inline font-mono text-mono-sm text-dark-muted uppercase">
                   {t('proc.whyItExists')}
                 </span>
-                <p className="font-body text-body-md text-dark-muted leading-relaxed">
+                <p
+                  className={`${
+                    openDetailCell === 'why' ? 'block' : 'hidden md:block'
+                  } font-body text-[12.5px] md:text-body-md text-dark-muted leading-relaxed`}
+                >
                   <AutoTranslate text={selectedStage.whyItExists} />
                 </p>
               </div>
 
               {/* Cell 4: Safeguard / Honest limits */}
               <div
-                className={`p-gutter-lg flex flex-col gap-2 min-w-0 border-l-2 ${
+                className={`p-3 md:p-gutter-lg flex flex-col gap-2 min-w-0 border-l-2 ${
                   selectedStage.fourthTone === 'limit'
                     ? 'bg-danger-surface/55 border-l-danger'
                     : 'bg-safe-surface/55 border-l-safe'
                 }`}
               >
+                <button
+                  type="button"
+                  aria-expanded={openDetailCell === 'guard'}
+                  onClick={() => setOpenDetailCell('guard')}
+                  className="md:hidden w-full flex items-center justify-between text-left"
+                >
+                  <span
+                    className={`font-mono text-[11px] uppercase ${
+                      selectedStage.fourthTone === 'limit' ? 'text-danger' : 'text-safe'
+                    }`}
+                  >
+                    {selectedStage.fourthLabel}
+                  </span>
+                  <span
+                    className={`material-symbols-outlined text-[18px] text-dark-muted transition-transform ${
+                      openDetailCell === 'guard' ? 'rotate-180 text-primary' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    expand_more
+                  </span>
+                </button>
                 <span
-                  className={`font-mono text-mono-sm uppercase ${
+                  className={`hidden md:inline font-mono text-mono-sm uppercase ${
                     selectedStage.fourthTone === 'limit' ? 'text-danger' : 'text-safe'
                   }`}
                 >
                   {selectedStage.fourthLabel}
                 </span>
                 <p
-                  className={`font-body text-body-md leading-relaxed ${
+                  className={`${
+                    openDetailCell === 'guard' ? 'block' : 'hidden md:block'
+                  } font-body text-[12.5px] md:text-body-md leading-relaxed ${
                     selectedStage.fourthTone === 'limit'
                       ? 'text-on-danger-surface'
                       : 'text-on-safe-surface'
@@ -610,7 +787,11 @@ export function ProcedureView({ onSelectTab }: ProcedureViewProps) {
       </section>
 
       {/* 5 Design Principles */}
-      <section className="p-gutter-lg lg:p-gutter-xl bg-dark-card flex flex-col gap-gutter-md">
+      <section
+        className={`${
+          mobileTab === 'pillars' ? 'flex' : 'hidden md:flex'
+        } p-3.5 sm:p-gutter-lg lg:p-gutter-xl bg-dark-card flex-col gap-3 sm:gap-gutter-md`}
+      >
         <h2 className="font-headline text-headline-md text-dark-on-card">
           Five non-negotiable design principles
         </h2>

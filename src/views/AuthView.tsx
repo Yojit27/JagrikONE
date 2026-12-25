@@ -44,6 +44,16 @@ function getPasswordStrength(password: string): { score: 0 | 1 | 2 | 3 } {
 function cleanErrorMessage(raw?: string): string {
   if (!raw) return 'Something went wrong. Please try again.';
   const trimmed = raw.trim();
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.includes('over_email_send_rate_limit') ||
+    lower.includes('email rate limit') ||
+    lower.includes('rate limit') ||
+    lower.includes('429') ||
+    lower.includes('too many requests')
+  ) {
+    return 'Email limit reached temporarily — please try Email + Password or wait a few minutes.';
+  }
   if (trimmed.startsWith('{') || trimmed.length > 220) {
     return 'Unable to complete the request right now. Please check your details and try again.';
   }
@@ -252,10 +262,15 @@ export function AuthView({
   return (
     <div className="h-dvh w-full overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col bg-dark-surface text-dark-on-surface">
       {/* Compact Sticky Full-Width Top Bar (Safety First — 1930 always accessible) */}
-      <header className="sticky top-0 z-30 h-14 shrink-0 w-full px-4 sm:px-8 lg:px-10 bg-dark-surface/95 backdrop-blur border-b border-dark-outline flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <CircuitShieldLogo size={24} />
-          <span className="font-headline text-title-md sm:text-title-lg tracking-tight text-dark-on-surface truncate">
+      <header className="sticky top-0 z-30 h-[52px] md:h-16 shrink-0 w-full px-3 sm:px-5 md:px-6 lg:px-10 bg-dark-surface/95 backdrop-blur border-b border-dark-outline flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
+          <span className="hidden md:inline-flex shrink-0">
+            <CircuitShieldLogo size={30} />
+          </span>
+          <span className="inline-flex md:hidden shrink-0">
+            <CircuitShieldLogo size={22} />
+          </span>
+          <span className="font-headline text-[14px] font-semibold md:text-title-lg tracking-tight text-dark-on-surface truncate">
             Jagrik<span className="text-primary">ONE</span>
           </span>
         </div>
@@ -306,8 +321,8 @@ export function AuthView({
         </section>
 
         {/* Right Auth Panel */}
-        <section className="lg:col-span-7 flex items-center justify-center p-4 sm:p-6 bg-dark-card min-h-0">
-          <div className="relative w-full max-w-md mx-auto flex flex-col gap-3 p-4 sm:p-5 bg-dark-surface border border-dark-outline rounded-sm">
+        <section className="lg:col-span-7 flex items-center justify-center p-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 bg-dark-card min-h-0">
+          <div className="relative w-full max-w-md mx-auto flex flex-col gap-2.5 sm:gap-3 p-3 sm:p-5 bg-dark-surface border border-dark-outline rounded-sm">
             {/* Chamfered lime corner ticks */}
             <span
               aria-hidden="true"
@@ -399,7 +414,7 @@ export function AuthView({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t('auth.emailPlaceholder')}
-                      className="h-10 px-3 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-sm focus:border-primary focus:outline-none"
+                      className="min-h-11 sm:h-10 px-3 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-base sm:text-sm focus:border-primary focus:outline-none"
                     />
                   </div>
 
@@ -433,7 +448,7 @@ export function AuthView({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder={t('auth.passwordPlaceholder')}
-                          className="w-full h-10 pl-3 pr-10 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-sm focus:border-primary focus:outline-none"
+                          className="w-full min-h-11 sm:h-10 pl-3 pr-10 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-base sm:text-sm focus:border-primary focus:outline-none"
                         />
                         <button
                           type="button"
@@ -452,7 +467,7 @@ export function AuthView({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="h-10 px-4 rounded-sm bg-primary text-on-primary font-label text-sm font-semibold hover:bg-lime-soft transition-colors disabled:opacity-60 flex items-center justify-center gap-1.5"
+                    className="min-h-11 sm:h-10 px-4 rounded-sm bg-primary text-on-primary font-label text-sm font-semibold hover:bg-lime-soft transition-colors disabled:opacity-60 flex items-center justify-center gap-1.5"
                   >
                     <span>
                       {signInMethod === 'otp'
@@ -502,8 +517,8 @@ export function AuthView({
                 </form>
               ) : (
                 <form onSubmit={handleCreateSubmit} className="flex flex-col gap-2.5" noValidate>
-                  {/* Row 1: Name / Alias + Area / City side-by-side */}
-                  <div className="grid grid-cols-2 gap-2.5">
+                  {/* Row 1: Name / Alias + Area / City */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div className="flex flex-col gap-1 min-w-0">
                       <label htmlFor="reg-name" className="font-label text-xs text-dark-muted truncate">
                         {t('auth.nameLabel')}
@@ -515,7 +530,7 @@ export function AuthView({
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder={t('auth.namePlaceholder')}
-                        className="w-full h-10 px-2.5 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-sm focus:border-primary focus:outline-none"
+                        className="w-full min-h-11 sm:h-10 px-2.5 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-base sm:text-sm focus:border-primary focus:outline-none"
                       />
                     </div>
                     <div className="flex flex-col gap-1 min-w-0">
@@ -528,7 +543,7 @@ export function AuthView({
                         value={coarseArea}
                         onChange={(e) => setCoarseArea(e.target.value)}
                         placeholder={t('auth.areaPlaceholder')}
-                        className="w-full h-10 px-2.5 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-sm focus:border-primary focus:outline-none"
+                        className="w-full min-h-11 sm:h-10 px-2.5 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-base sm:text-sm focus:border-primary focus:outline-none"
                       />
                     </div>
                   </div>
@@ -545,12 +560,12 @@ export function AuthView({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t('auth.emailPlaceholder')}
-                      className="h-10 px-3 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-sm focus:border-primary focus:outline-none"
+                      className="min-h-11 sm:h-10 px-3 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-base sm:text-sm focus:border-primary focus:outline-none"
                     />
                   </div>
 
-                  {/* Row 3: Password + Confirm Password side-by-side */}
-                  <div className="grid grid-cols-2 gap-2.5">
+                  {/* Row 3: Password + Confirm Password */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div className="flex flex-col gap-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
                         <label
@@ -581,7 +596,7 @@ export function AuthView({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder={t('auth.passwordPlaceholder')}
-                          className="w-full h-10 pl-2.5 pr-9 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-sm focus:border-primary focus:outline-none"
+                          className="w-full min-h-11 sm:h-10 pl-2.5 pr-9 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-base sm:text-sm focus:border-primary focus:outline-none"
                         />
                         <button
                           type="button"
@@ -611,7 +626,7 @@ export function AuthView({
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder={t('auth.confirmPlaceholder')}
-                          className="w-full h-10 pl-2.5 pr-9 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-sm focus:border-primary focus:outline-none"
+                          className="w-full min-h-11 sm:h-10 pl-2.5 pr-9 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-body text-base sm:text-sm focus:border-primary focus:outline-none"
                         />
                         <button
                           type="button"
@@ -639,7 +654,7 @@ export function AuthView({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="h-10 px-4 rounded-sm bg-primary text-on-primary font-label text-sm font-semibold hover:bg-lime-soft transition-colors disabled:opacity-60 flex items-center justify-center gap-1.5"
+                    className="min-h-11 sm:h-10 px-4 rounded-sm bg-primary text-on-primary font-label text-sm font-semibold hover:bg-lime-soft transition-colors disabled:opacity-60 flex items-center justify-center gap-1.5"
                   >
                     <span>{busy ? t('auth.creating') : t('auth.createCta')}</span>
                     <span aria-hidden="true">↗</span>
@@ -662,7 +677,7 @@ export function AuthView({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleGoogleClick()}
-                className="h-10 px-4 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-label text-sm hover:border-primary hover:text-primary transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+                className="min-h-11 sm:h-10 px-4 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-label text-sm hover:border-primary hover:text-primary transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 <span className="font-mono text-[12px] font-bold text-primary" aria-hidden="true">
                   G

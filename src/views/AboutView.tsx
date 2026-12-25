@@ -71,6 +71,8 @@ const PRINCIPLES = [
 ];
 
 interface DraftingRow {
+  shortTitle: string;
+  shortAuth: string;
   whatHappened: React.ReactNode;
   whereToDraft: React.ReactNode;
   whatWeDraft: React.ReactNode;
@@ -79,6 +81,8 @@ interface DraftingRow {
 
 const DRAFTING_ROWS: DraftingRow[] = [
   {
+    shortTitle: 'Money lost online',
+    shortAuth: '1930 + NCRP',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Money lost online</strong> (UPI, card, net banking)
@@ -101,6 +105,8 @@ const DRAFTING_ROWS: DraftingRow[] = [
     ),
   },
   {
+    shortTitle: 'Suspicious call / SMS',
+    shortAuth: 'Chakshu',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Suspicious call, SMS or WhatsApp</strong> (no money
@@ -123,6 +129,8 @@ const DRAFTING_ROWS: DraftingRow[] = [
     ),
   },
   {
+    shortTitle: 'Spam / promo calls',
+    shortAuth: 'TRAI DND',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Unwanted spam / promo calls &amp; SMS</strong>
@@ -142,6 +150,8 @@ const DRAFTING_ROWS: DraftingRow[] = [
     ),
   },
   {
+    shortTitle: 'Bank / UPI dispute',
+    shortAuth: 'Bank → RBI',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Dispute with a bank or payment app</strong>
@@ -158,6 +168,8 @@ const DRAFTING_ROWS: DraftingRow[] = [
     howItMovesNext: 'Tracks wait time and reminds you when escalation opens',
   },
   {
+    shortTitle: 'Fake investment scam',
+    shortAuth: 'SEBI + NCRP',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Fake investment, trading or stock scam</strong>
@@ -180,6 +192,8 @@ const DRAFTING_ROWS: DraftingRow[] = [
     ),
   },
   {
+    shortTitle: 'Hacked social account',
+    shortAuth: 'Platform',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Hacked or fake social-media account</strong>
@@ -195,6 +209,8 @@ const DRAFTING_ROWS: DraftingRow[] = [
     howItMovesNext: 'You review & submit directly on the platform',
   },
   {
+    shortTitle: 'Lost phone / SIM misuse',
+    shortAuth: 'Sanchar Saathi',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Lost phone or misused SIM card</strong>
@@ -209,6 +225,8 @@ const DRAFTING_ROWS: DraftingRow[] = [
     howItMovesNext: 'Guides blocking first, then police complaint if needed',
   },
   {
+    shortTitle: 'Stuck complaint',
+    shortAuth: 'Escalation',
     whatHappened: (
       <>
         <strong className="text-dark-on-surface">Complaint stuck with no reply</strong> (follow-up
@@ -236,28 +254,69 @@ const DRAFTING_ROWS: DraftingRow[] = [
 
 export function AboutView({ onSelectTab }: AboutViewProps) {
   const { t } = useLanguage();
+  const [mobileTab, setMobileTab] = React.useState<'about' | 'drafting' | 'urgency'>('about');
+  const [expandedDraftIdx, setExpandedDraftIdx] = React.useState<number | null>(null);
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline min-w-0">
       {/* Hero Header */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md bg-dark-surface">
-        <span className="font-mono text-mono-sm text-primary uppercase tracking-wider">
+      <section className="px-3.5 py-3 sm:p-6 md:p-8 lg:p-10 flex flex-col gap-2.5 sm:gap-3 md:gap-4 lg:gap-5 bg-dark-surface">
+        <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
           {t('about.eyebrow')}
         </span>
-        <h1 className="font-headline text-headline-lg-mobile sm:text-display-lg text-dark-on-surface max-w-4xl text-balance">
+        <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-surface max-w-4xl text-balance">
           {t('about.title')}
         </h1>
-        <p className="font-mono text-mono-sm text-primary uppercase tracking-widest">
+        <p className="font-mono text-[10px] md:text-[11.5px] text-primary uppercase tracking-widest">
           {t('about.tagline')}
         </p>
-        <p className="font-body text-body-lg text-dark-muted max-w-3xl">
+        <p className="font-body text-[12.5px] sm:text-[14px] md:text-[15px] lg:text-body-lg leading-[1.45] md:leading-[1.55] text-dark-muted max-w-3xl">
           JagrikONE is an independent civic-tech initiative by <strong className="text-dark-on-surface">Team Heisenbug</strong> designed to close the cyber-fraud gap—giving students, families, and senior citizens one calm place to verify suspicious requests, prepare structured complaints, and track follow-up without jargon or panic.
         </p>
       </section>
 
+      {/* Mobile-only 1-row sub-tab bar */}
+      <div className="md:hidden sticky top-[52px] sm:top-14 z-20 px-3 py-2 bg-dark-card/95 backdrop-blur border-b border-dark-outline">
+        <div
+          role="tablist"
+          aria-label="About sections"
+          className="grid grid-cols-3 gap-1 p-1 rounded-full bg-dark-surface border border-dark-outline"
+        >
+          {(
+            [
+              ['about', 'About'],
+              ['drafting', 'Drafting'],
+              ['urgency', 'Urgency'],
+            ] as const
+          ).map(([id, label]) => {
+            const active = mobileTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(id)}
+                className={`h-8 px-2 rounded-full font-mono text-[11px] font-medium transition-colors truncate ${
+                  active
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-dark-muted hover:text-dark-on-surface'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* The 3 Gaps We Close */}
-      <section className="flex flex-col divide-y divide-dark-outline">
-        <div className="p-gutter-lg lg:px-gutter-xl bg-dark-card">
-          <span className="font-mono text-mono-sm text-primary uppercase">
+      <section
+        className={`${
+          mobileTab === 'about' ? 'flex' : 'hidden md:flex'
+        } flex-col divide-y divide-dark-outline`}
+      >
+        <div className="px-3.5 py-3 sm:p-gutter-lg lg:px-gutter-xl bg-dark-card">
+          <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
             {t('about.gapsTitle')}
           </span>
         </div>
@@ -275,7 +334,11 @@ export function AboutView({ onSelectTab }: AboutViewProps) {
       </section>
 
       {/* The Four Pillars (2x2 Grid) */}
-      <section className="flex flex-col divide-y divide-dark-outline">
+      <section
+        className={`${
+          mobileTab === 'about' ? 'flex' : 'hidden md:flex'
+        } flex-col divide-y divide-dark-outline`}
+      >
         <div className="p-gutter-lg lg:px-gutter-xl bg-dark-card">
           <span className="font-mono text-mono-sm text-primary uppercase">
             {t('about.pillarsTitle')}
@@ -300,7 +363,11 @@ export function AboutView({ onSelectTab }: AboutViewProps) {
       </section>
 
       {/* Design Principles (5 Crisp Rows) */}
-      <section className="flex flex-col divide-y divide-dark-outline">
+      <section
+        className={`${
+          mobileTab === 'about' ? 'flex' : 'hidden md:flex'
+        } flex-col divide-y divide-dark-outline`}
+      >
         <div className="p-gutter-lg lg:px-gutter-xl bg-dark-card">
           <span className="font-mono text-mono-sm text-primary uppercase">
             {t('about.principlesTitle')}
@@ -327,7 +394,11 @@ export function AboutView({ onSelectTab }: AboutViewProps) {
       </section>
 
       {/* Where We Draft & What We Draft Table */}
-      <section className="flex flex-col divide-y divide-dark-outline">
+      <section
+        className={`${
+          mobileTab === 'drafting' ? 'flex' : 'hidden md:flex'
+        } flex-col divide-y divide-dark-outline`}
+      >
         <div className="p-gutter-lg lg:px-gutter-xl bg-dark-card flex flex-col gap-2">
           <span className="font-mono text-mono-sm text-primary uppercase">
             HOW DRAFTING WORKS
@@ -369,36 +440,66 @@ export function AboutView({ onSelectTab }: AboutViewProps) {
           </table>
         </div>
 
-        {/* Mobile Stacked Cards */}
+        {/* Mobile Collapsible 1-line Accordion Rows */}
         <div className="md:hidden divide-y divide-dark-outline bg-dark-surface">
-          {DRAFTING_ROWS.map((row, idx) => (
-            <article key={idx} className="p-gutter-lg flex flex-col gap-3">
-              <div className="flex flex-col gap-0.5">
-                <span className="font-mono text-[10px] text-primary uppercase">
-                  0{idx + 1} · What happened
-                </span>
-                <p className="font-body text-body-md text-dark-on-card">{row.whatHappened}</p>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-mono text-[10px] text-dark-muted uppercase">
-                  Where we draft it to
-                </span>
-                <p className="font-body text-body-md text-dark-on-card">{row.whereToDraft}</p>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-mono text-[10px] text-dark-muted uppercase">
-                  What JagrikONE drafts for you
-                </span>
-                <p className="font-body text-body-md text-dark-muted">{row.whatWeDraft}</p>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-mono text-[10px] text-dark-muted uppercase">
-                  How it moves next
-                </span>
-                <p className="font-body text-body-md text-dark-muted">{row.howItMovesNext}</p>
-              </div>
-            </article>
-          ))}
+          {DRAFTING_ROWS.map((row, idx) => {
+            const isOpen = expandedDraftIdx === idx;
+            return (
+              <article key={idx} className="flex flex-col">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setExpandedDraftIdx(isOpen ? null : idx)}
+                  className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-dark-card/50 transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="font-mono text-[10.5px] text-primary shrink-0 tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <span className="font-title text-[13px] font-medium text-dark-on-surface truncate">
+                      {row.shortTitle}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-sm bg-dark-card border border-primary/40 font-mono text-[9.5px] text-primary whitespace-nowrap">
+                      → {row.shortAuth}
+                    </span>
+                    <span
+                      className={`material-symbols-outlined text-[18px] text-dark-muted transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-primary' : ''
+                      }`}
+                      aria-hidden="true"
+                    >
+                      expand_more
+                    </span>
+                  </div>
+                </button>
+                {isOpen && (
+                  <div className="px-3.5 pb-3 pt-2 bg-dark-card/30 border-t border-dark-outline/60 flex flex-col gap-2">
+                    <p className="font-body text-[12.5px] leading-snug text-dark-on-card">
+                      {row.whatHappened} → {row.whereToDraft}
+                    </p>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-mono text-[10px] text-dark-muted uppercase">
+                        What we draft
+                      </span>
+                      <p className="font-body text-[12px] leading-snug text-dark-muted">
+                        {row.whatWeDraft}
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-mono text-[10px] text-dark-muted uppercase">
+                        Next step
+                      </span>
+                      <p className="font-body text-[12px] leading-snug text-dark-muted">
+                        {row.howItMovesNext}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
 
         <div className="px-gutter-lg lg:px-gutter-xl py-3.5 bg-dark-card/60 flex items-start gap-2">
@@ -415,8 +516,100 @@ export function AboutView({ onSelectTab }: AboutViewProps) {
         </div>
       </section>
 
+      {/* How Urgency (Severity) Is Decided */}
+      <section
+        className={`${
+          mobileTab === 'urgency' ? 'flex' : 'hidden md:flex'
+        } p-3.5 sm:p-gutter-lg lg:p-gutter-xl bg-dark-surface flex-col gap-4 sm:gap-gutter-lg`}
+      >
+        <div className="flex flex-col gap-gutter-xs max-w-3xl">
+          <span className="font-mono text-mono-sm text-primary uppercase">
+            {t('about.sevEyebrow')}
+          </span>
+          <h2 className="font-headline text-headline-md text-dark-on-surface">
+            {t('about.sevTitle')}
+          </h2>
+          <p className="font-body text-body-md text-dark-muted">
+            {t('about.sevIntro')}
+          </p>
+        </div>
+
+        <div className="border border-dark-outline bg-dark-card overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x divide-dark-outline">
+            {[
+              {
+                key: 'critical',
+                badgeClass: 'bg-danger text-on-danger',
+                label: t('about.sevCriticalLabel'),
+                trigger: t('about.sevCriticalTrigger'),
+                action: t('about.sevCriticalAction'),
+              },
+              {
+                key: 'high',
+                badgeClass: 'bg-warn text-on-primary',
+                label: t('about.sevHighLabel'),
+                trigger: t('about.sevHighTrigger'),
+                action: t('about.sevHighAction'),
+              },
+              {
+                key: 'medium',
+                badgeClass: 'bg-dark-elevated text-primary border border-primary/45',
+                label: t('about.sevMediumLabel'),
+                trigger: t('about.sevMediumTrigger'),
+                action: t('about.sevMediumAction'),
+              },
+              {
+                key: 'low',
+                badgeClass: 'bg-safe text-on-safe',
+                label: t('about.sevLowLabel'),
+                trigger: t('about.sevLowTrigger'),
+                action: t('about.sevLowAction'),
+              },
+            ].map((tier, idx) => (
+              <div
+                key={tier.key}
+                className={`p-2.5 sm:p-gutter-md lg:p-gutter-lg flex flex-col gap-1.5 sm:gap-gutter-sm ${
+                  idx < 2 ? 'border-b lg:border-b-0 border-dark-outline' : ''
+                } ${idx % 2 === 0 ? 'border-r lg:border-r-0 border-dark-outline' : ''}`}
+              >
+                <span
+                  className={`self-start font-mono text-[10px] sm:text-mono-sm uppercase px-1.5 sm:px-2 py-0.5 rounded-xs ${tier.badgeClass}`}
+                >
+                  {tier.label}
+                </span>
+                <p className="font-body text-[12px] sm:text-body-md text-dark-on-surface font-medium italic leading-snug">
+                  {tier.trigger}
+                </p>
+                <p className="font-label text-[11px] sm:text-label-sm text-dark-muted mt-auto flex items-start gap-1 leading-snug">
+                  <span className="text-primary shrink-0" aria-hidden="true">
+                    →
+                  </span>
+                  <span>{tier.action}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="px-gutter-md lg:px-gutter-lg py-3 border-t border-dark-outline bg-dark-surface/60 flex items-center gap-2">
+            <span
+              className="material-symbols-outlined text-title-md text-primary shrink-0"
+              aria-hidden="true"
+            >
+              info
+            </span>
+            <p className="font-label text-label-sm text-dark-muted">
+              {t('about.sevNote')}
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Disclaimer & Team Credit + Quick Actions */}
-      <section className="p-gutter-lg lg:p-gutter-xl bg-dark-surface flex flex-col gap-gutter-lg">
+      <section
+        className={`${
+          mobileTab === 'about' ? 'flex' : 'hidden md:flex'
+        } p-3.5 sm:p-gutter-lg lg:p-gutter-xl bg-dark-surface flex-col gap-4 sm:gap-gutter-lg`}
+      >
         <div className="p-gutter-lg rounded-sm bg-danger-surface/40 border border-danger/50 flex flex-col gap-gutter-xs">
           <span className="font-mono text-mono-sm text-danger uppercase">
             {t('about.disclaimerTitle')}

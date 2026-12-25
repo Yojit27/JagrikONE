@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 
 export interface SlidingPillTabItem {
   id: string;
-  label: string;
+  label: React.ReactNode;
   count?: number;
   icon?: string;
   badge?: string;
@@ -14,7 +14,7 @@ interface SlidingPillTabsProps {
   activeId: string;
   onChange: (id: string) => void;
   ariaLabel?: string;
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md';
   className?: string;
 }
 
@@ -69,6 +69,7 @@ export function SlidingPillTabs({
     };
   }, [measure]);
 
+  const isXs = size === 'xs';
   const isSm = size === 'sm';
 
   return (
@@ -77,7 +78,7 @@ export function SlidingPillTabs({
       role="tablist"
       aria-label={ariaLabel}
       onMouseLeave={() => setHoveredId(null)}
-      className={`relative inline-flex items-center rounded-full bg-dark-card border border-dark-outline p-1 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
+      className={`relative inline-flex items-center rounded-full bg-dark-card border border-dark-outline p-1 max-w-full overflow-x-auto scroll-px-2 scrollbar-none ${className}`}
     >
       {/* Animated sliding oval pill */}
       <span
@@ -108,8 +109,12 @@ export function SlidingPillTabs({
             onFocus={() => setHoveredId(item.id)}
             onBlur={() => setHoveredId(null)}
             onClick={() => onChange(item.id)}
-            className={`relative z-10 inline-flex items-center gap-1.5 rounded-full whitespace-nowrap shrink-0 transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
-              isSm ? 'px-3 py-1 font-label text-label-sm' : 'px-3.5 sm:px-4 py-1.5 font-label text-label-md'
+            className={`relative z-10 inline-flex items-center gap-1 sm:gap-1.5 rounded-full whitespace-nowrap shrink-0 transition-colors duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
+              isXs
+                ? 'px-2.5 py-1 sm:px-3 sm:py-1.5 font-label text-[11px] sm:text-[12px]'
+                : isSm
+                ? 'px-3 py-1.5 font-label text-[12px]'
+                : 'px-3.5 sm:px-4 py-1.5 min-h-9 font-label text-label-md'
             } ${
               isActive
                 ? 'text-primary font-semibold'
@@ -122,7 +127,7 @@ export function SlidingPillTabs({
           >
             {item.icon && (
               <span
-                className={`material-symbols-outlined shrink-0 ${isSm ? 'text-label-md' : 'text-title-md'}`}
+                className={`material-symbols-outlined shrink-0 ${isXs || isSm ? 'text-[14px] sm:text-label-md' : 'text-title-md'}`}
                 aria-hidden="true"
               >
                 {item.icon}

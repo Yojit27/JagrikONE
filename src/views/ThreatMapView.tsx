@@ -65,6 +65,7 @@ export function ThreatMapView({
   const [zoom, setZoom] = useState(1);
   const [dismissedPrompt, setDismissedPrompt] = useState(false);
   const [showAreaPicker, setShowAreaPicker] = useState(false);
+  const [mobilePanelTab, setMobilePanelTab] = useState<'clusters' | 'selected'>('clusters');
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -320,7 +321,10 @@ export function ThreatMapView({
         weight: isSelected ? 3 : 1.5,
         radius: circleRadius,
       });
-      circle.on('click', () => setSelectedId(c.id));
+      circle.on('click', () => {
+        setSelectedId(c.id);
+        setMobilePanelTab('selected');
+      });
       circle.bindTooltip(
         `<strong>${c.coarseArea}</strong><br/>${c.independentReports} independent reports · ${formatApproxDistance(
           c.distanceMeters
@@ -373,21 +377,21 @@ export function ThreatMapView({
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline">
       {/* Header */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
-        <div className="flex flex-col gap-gutter-xs max-w-2xl">
-          <span className="font-mono text-mono-sm text-primary uppercase">
+      <section className="p-3 sm:p-gutter-lg lg:p-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-gutter-md">
+        <div className="flex flex-col gap-1 sm:gap-gutter-xs max-w-2xl">
+          <span className="font-mono text-[10px] sm:text-mono-sm text-primary uppercase">
             {t('map.eyebrow')}
           </span>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-dark-on-surface">
+          <h1 className="font-headline text-[20px] leading-tight sm:text-headline-lg text-dark-on-surface">
             {t('map.title')}
           </h1>
-          <p className="font-body text-body-md text-dark-muted">
+          <p className="font-body text-[12.5px] sm:text-body-md text-dark-muted">
             Focused on a tight <strong className="text-primary">500m radius</strong> around your resolved location by default. Switch to <strong className="text-dark-on-surface">All cases</strong> anytime.
           </p>
-          <span className="font-mono text-mono-sm text-dark-muted">
+          <span className="hidden sm:inline font-mono text-mono-sm text-dark-muted">
             Showing approximate area clusters (no exact addresses).
           </span>
-          <p className="font-label text-label-sm text-dark-on-surface/90 pt-0.5">
+          <p className="hidden sm:block font-label text-label-sm text-dark-on-surface/90 pt-0.5">
             <span className="font-mono text-mono-sm text-primary uppercase mr-2">
               {t('nearby.whyTitle')}
             </span>
@@ -450,7 +454,7 @@ export function ThreatMapView({
       {showPermissionBanner && (
         <section
           aria-live="polite"
-          className="p-gutter-lg bg-dark-elevated border-b border-primary/40 flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md"
+          className="p-4 sm:p-gutter-lg bg-dark-elevated border-b border-primary/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-gutter-md"
         >
           <div className="flex flex-col gap-1 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
@@ -550,13 +554,13 @@ export function ThreatMapView({
       )}
 
       {/* Top Control Bar: Architectural Radius Pill Toggle + 3 Intelligence Layers */}
-      <section className="p-gutter-md lg:p-gutter-lg bg-dark-card flex flex-col gap-gutter-md">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+      <section className="p-3 sm:p-4 md:p-5 lg:p-gutter-lg bg-dark-card flex flex-col gap-3 sm:gap-gutter-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-gutter-md">
           <div className="flex flex-wrap items-center gap-gutter-sm">
             <div
               role="group"
               aria-label="Map radius scope"
-              className="inline-flex items-center rounded-full bg-dark-surface border border-dark-outline p-1 w-fit"
+              className="hidden lg:inline-flex items-center rounded-full bg-dark-surface border border-dark-outline p-1 w-fit"
             >
               <button
                 type="button"
@@ -613,7 +617,7 @@ export function ThreatMapView({
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-gutter-xs">
+          <div className="flex lg:flex-wrap gap-2 lg:gap-gutter-xs overflow-x-auto scrollbar-none pb-0.5 -mx-1 px-1">
             {(
               [
                 ['density', t('map.layerDensity'), 'Where reports cluster'],
@@ -627,14 +631,14 @@ export function ThreatMapView({
                   key={id}
                   type="button"
                   onClick={() => setLayer(id)}
-                  className={`px-3.5 py-2 rounded-sm border text-left transition-colors ${
+                  className={`shrink-0 lg:shrink px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-sm border text-left transition-colors ${
                     active
                       ? 'bg-dark-elevated text-primary border-primary'
                       : 'bg-dark-surface text-dark-on-surface border-dark-outline hover:border-primary'
                   }`}
                 >
-                  <div className="font-label text-label-md font-semibold">{title}</div>
-                  <div className="font-mono text-[10px] text-dark-muted">{sub}</div>
+                  <div className="font-label text-[12px] sm:text-label-md font-semibold whitespace-nowrap">{title}</div>
+                  <div className="font-mono text-[9.5px] sm:text-[10px] text-dark-muted whitespace-nowrap">{sub}</div>
                 </button>
               );
             })}
@@ -669,15 +673,66 @@ export function ThreatMapView({
 
       {/* Edge-to-Edge Map + Side Inspector */}
       <div className="flex flex-col lg:flex-row flex-1 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline min-w-0">
-        <div className="flex-1 relative min-h-[440px] lg:min-h-[calc(100dvh-160px)] bg-dark-surface overflow-hidden min-w-0">
+        <div className="flex-1 relative h-[42dvh] min-h-[250px] lg:h-auto lg:min-h-[calc(100dvh-160px)] bg-dark-surface overflow-hidden min-w-0">
+          {/* Mobile-only floating control bar: Within 500m | All cases + GPS recenter */}
+          <div className="lg:hidden absolute top-2.5 left-2.5 right-2.5 z-30 flex items-center justify-between gap-2 pointer-events-none">
+            <div
+              role="group"
+              aria-label="Mobile map radius scope"
+              className="pointer-events-auto inline-flex items-center rounded-full bg-dark-surface/95 backdrop-blur border border-dark-outline p-0.5 shadow-lg"
+            >
+              <button
+                type="button"
+                onClick={() => onScopeChange('500m')}
+                className={`px-3 py-1.5 rounded-full font-mono text-[11px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                  scope === '500m'
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-dark-muted'
+                }`}
+              >
+                <span>{t('map.within500')}</span>
+                <span className="tabular-nums">({within500Clusters.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onScopeChange('all')}
+                className={`px-3 py-1.5 rounded-full font-mono text-[11px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                  scope === 'all'
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-dark-muted'
+                }`}
+              >
+                <span>{t('map.allCases')}</span>
+                <span className="tabular-nums">({layerClusters.length})</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (gpsState.status === 'granted') {
+                  handleRecenter500m();
+                } else {
+                  setDismissedPrompt(false);
+                  onRequestGps();
+                }
+              }}
+              aria-label={t('map.recenter')}
+              className="pointer-events-auto w-9 h-9 rounded-full bg-dark-surface/95 backdrop-blur border border-primary/60 text-primary flex items-center justify-center shadow-lg shrink-0 active:scale-95 transition-transform"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {gpsState.status === 'granted' ? 'filter_center_focus' : 'my_location'}
+              </span>
+            </button>
+          </div>
+
           {!useSvgFallback ? (
             <div
               ref={mapContainerRef}
-              className="jagrik-leaflet w-full h-[440px] lg:h-full lg:min-h-[calc(100dvh-160px)] z-10"
+              className="jagrik-leaflet w-full h-full lg:min-h-[calc(100dvh-160px)] z-10"
               aria-label="Interactive regional threat map"
             />
           ) : (
-            <div className="w-full h-[440px] lg:h-full lg:min-h-[calc(100dvh-160px)] relative bg-dark-surface flex items-center justify-center p-4">
+            <div className="w-full h-full lg:min-h-[calc(100dvh-160px)] relative bg-dark-surface flex items-center justify-center p-4">
               <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
                 <button
                   type="button"
@@ -906,7 +961,7 @@ export function ThreatMapView({
         </div>
 
         {/* Crisp Architectural Side Inspector Panel + Filtered Cluster List */}
-        <aside className="w-full lg:w-[380px] xl:w-[400px] shrink-0 p-gutter-lg bg-dark-card flex flex-col justify-between gap-gutter-md min-w-0">
+        <aside className="w-full lg:w-[380px] xl:w-[400px] shrink-0 p-4 sm:p-gutter-lg bg-dark-card flex flex-col justify-between gap-gutter-md min-w-0">
           {visibleClusters.length === 0 ? (
             <div className="my-auto p-gutter-lg rounded-sm bg-dark-surface border border-dark-outline flex flex-col items-start gap-gutter-md">
               <span className="px-2.5 py-1 rounded-sm bg-dark-elevated border border-dark-outline font-mono text-mono-sm text-primary uppercase">
@@ -931,7 +986,45 @@ export function ThreatMapView({
             </div>
           ) : (
             <>
-              <div className="flex flex-col gap-1.5">
+              {/* Mobile-only Clusters | Selected toggle below map */}
+              <div
+                role="tablist"
+                aria-label="Map panel view"
+                className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-full bg-dark-surface border border-dark-outline"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mobilePanelTab === 'clusters'}
+                  onClick={() => setMobilePanelTab('clusters')}
+                  className={`h-8 rounded-full font-mono text-[11px] font-medium transition-colors ${
+                    mobilePanelTab === 'clusters'
+                      ? 'bg-primary text-on-primary font-semibold'
+                      : 'text-dark-muted hover:text-dark-on-surface'
+                  }`}
+                >
+                  Clusters ({visibleClusters.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mobilePanelTab === 'selected'}
+                  onClick={() => setMobilePanelTab('selected')}
+                  className={`h-8 rounded-full font-mono text-[11px] font-medium transition-colors ${
+                    mobilePanelTab === 'selected'
+                      ? 'bg-primary text-on-primary font-semibold'
+                      : 'text-dark-muted hover:text-dark-on-surface'
+                  }`}
+                >
+                  Selected
+                </button>
+              </div>
+
+              <div
+                className={`${
+                  mobilePanelTab === 'clusters' ? 'flex' : 'hidden lg:flex'
+                } flex-col gap-1.5`}
+              >
                 <div className="flex items-center justify-between font-mono text-mono-sm text-dark-muted uppercase">
                   <span>
                     {scope === '500m' ? 'Inside 500m radius' : 'All visible clusters'} (
@@ -946,7 +1039,10 @@ export function ThreatMapView({
                       <button
                         key={c.id}
                         type="button"
-                        onClick={() => setSelectedId(c.id)}
+                        onClick={() => {
+                          setSelectedId(c.id);
+                          setMobilePanelTab('selected');
+                        }}
                         className={`p-2.5 rounded-sm border text-left flex items-center justify-between gap-2 transition-colors ${
                           isSel
                             ? 'bg-dark-elevated border-primary text-dark-on-elevated'
@@ -976,7 +1072,11 @@ export function ThreatMapView({
               </div>
 
               {selected && (
-                <div className="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-dark-outline">
+                <div
+                  className={`${
+                    mobilePanelTab === 'selected' ? 'flex' : 'hidden lg:flex'
+                  } flex-col gap-gutter-sm lg:pt-gutter-xs lg:border-t lg:border-dark-outline`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`px-2.5 py-1 rounded-sm font-mono text-mono-sm ${

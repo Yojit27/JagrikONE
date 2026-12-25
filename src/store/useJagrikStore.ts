@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import type {
   ChatMessage,
   CommunityReport,
@@ -15,15 +15,23 @@ import {
   INITIAL_PROFILE,
 } from '../data/seedData';
 import { findMatchingActiveBundle } from '../lib/dispatch';
-import { DATA_MODE, isSupabaseConfigured } from '../lib/supabase';
+import {
+  getEffectiveDataMode,
+  isSupabaseConfigured,
+  subscribeDataModeChange,
+  type DbProfileRow,
+} from '../lib/supabase';
+import { MAX_EVIDENCE_FILES_PER_CASE } from '../lib/imageUtils';
 import {
   corroborateReportRecord,
+  fetchAuthorityRoutes,
   fetchCommunityReports,
   fetchProfileFromSupabase,
   fetchUserCasesFromSupabase,
   getCurrentAuthSession,
   onAuthChange,
   resetPasswordForEmail,
+  serializeProfileRow,
   signInWithEmailOtp,
   signInWithGoogle,
   signInWithPassword,
@@ -39,6 +47,7 @@ import {
 const STORAGE_KEY = 'jagrikone_demo_store_v2';
 const THEME_KEY = 'jagrikone_theme';
 const DEMO_ONBOARDED_KEY = 'jagrikone_demo_onboarded_v1';
+const PROFILE_SYNC_DEBOUNCE_MS = 2500; // >= 2s debounce for Free-Tier DB write hygiene
 
 function readSavedTheme(): 'dark' | 'light' {
   try {
@@ -222,9 +231,16 @@ export function useJagrikStore() {
   const [state, setState] = useState<Omit<JagrikStoreState, 'toast'>>(loadInitialState);
   const [toast, setToast] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<AdapterAuthUser | null>(null);
-  const [dataMode] = useState<'supabase' | 'demo'>(DATA_MODE);
+  const [dataMode, setDataMode] = useState<'supabase' | 'demo'>(getEffectiveDataMode);
   const [theme, setThemeState] = useState<'dark' | 'light'>(readSavedTheme);
   const [needsOnboarding, setNeedsOnboarding] = useState<boolean>(false);
+  const lastSyncedProfileJsonRef = useRef<Record<string, string> | null>(null);
+
+  useEffect(() => {
+    return subscribeDataModeChange((nextMode) => {
+      setDataMode(nextMode);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -253,9 +269,8 @@ export function useJagrikStore() {
         if (remoteProfile?.profilePatch?.onboardingCompleted === false) {
           setNeedsOnboarding(true);
         }
-        setState((prev) => ({
-          ...prev,
-          profile: {
+        setState((prev) => {
+          const nextProfile = {
             ...prev.profile,
             ...(remoteProfile?.profilePatch || {}),
             ...(user.displayName && !remoteProfile?.profilePatch?.alias
@@ -264,12 +279,23 @@ export function useJagrikStore() {
             ...(user.coarseArea && !remoteProfile?.profilePatch?.coarseArea
               ? { coarseArea: user.coarseArea }
               : {}),
-            authMethod: user.provider === 'google' ? 'google' : 'email',
-          },
-          ...(remoteProfile?.courseProgress
-            ? { courseProgress: remoteProfile.courseProgress }
-            : {}),
-        }));
+            authMethod: (user.provider === 'google' ? 'google' : 'email') as Profile['authMethod'],
+          };
+          const nextCourse = remoteProfile?.courseProgress ?? prev.courseProgress;
+          if (remoteProfile) {
+            const fullRow = serializeProfileRow(nextProfile, nextCourse);
+            const snapshot: Record<string, string> = {};
+            for (const [k, v] of Object.entries(fullRow)) {
+              snapshot[k] = JSON.stringify(v ?? null);
+            }
+            lastSyncedProfileJsonRef.current = snapshot;
+          }
+          return {
+            ...prev,
+            profile: nextProfile,
+            ...(remoteProfile?.courseProgress ? { courseProgress: nextCourse } : {}),
+          };
+        });
       }
 
       const remoteCases = await fetchUserCasesFromSupabase(user.id);
@@ -286,7 +312,10 @@ export function useJagrikStore() {
       void hydrateAuthAndPrivateData(user);
     });
 
-    // Fetch public community reports strictly from sanitized view / RPC
+    // Warm 24h cached static authority_routes once on boot
+    void fetchAuthorityRoutes();
+
+    // Fetch public community reports strictly from sanitized view / RPC (30s stale cache, cap 50)
     void fetchCommunityReports({
       radiusMeters: null,
       fallbackReports: [],
@@ -305,18 +334,44 @@ export function useJagrikStore() {
     };
   }, []);
 
-  // Debounced profile sync to Supabase when authenticated in live mode
+  // Debounced (>= 2.5s) differential profile sync: sends ONLY changed fields to Supabase
   useEffect(() => {
-    if (!isSupabaseConfigured || !authUser?.id) return;
+    if (!isSupabaseConfigured || !authUser?.id || dataMode === 'demo') return;
     const timer = window.setTimeout(() => {
+      const fullRow = serializeProfileRow(state.profile, state.courseProgress);
+      const nextSerialized: Record<string, string> = {};
+      for (const [k, v] of Object.entries(fullRow)) {
+        nextSerialized[k] = JSON.stringify(v ?? null);
+      }
+
+      const prevSnapshot = lastSyncedProfileJsonRef.current;
+      let changedFields: Partial<Omit<DbProfileRow, 'id' | 'updated_at'>> | undefined;
+      if (prevSnapshot) {
+        const diff: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(fullRow)) {
+          if (prevSnapshot[k] !== nextSerialized[k]) {
+            diff[k] = v;
+          }
+        }
+        if (Object.keys(diff).length === 0) {
+          return; // Nothing changed — skip DB write completely!
+        }
+        changedFields = diff as Partial<Omit<DbProfileRow, 'id' | 'updated_at'>>;
+      }
+
       void syncProfileToSupabase({
         userId: authUser.id,
         profile: state.profile,
         courseProgress: state.courseProgress,
+        changedFields,
+      }).then((ok) => {
+        if (ok) {
+          lastSyncedProfileJsonRef.current = nextSerialized;
+        }
       });
-    }, 600);
+    }, PROFILE_SYNC_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [authUser?.id, state.profile, state.courseProgress]);
+  }, [authUser?.id, dataMode, state.profile, state.courseProgress]);
 
   // Automatically transition any expired 24-hour accumulation bundle to 'dispatched'
   useEffect(() => {
@@ -530,35 +585,43 @@ export function useJagrikStore() {
 
   const addEvidenceToCase = useCallback(
     (caseId: string, item: CyberCase['evidence'][number]) => {
+      let rejectedForLimit = false;
       setState((prev) => ({
         ...prev,
-        cases: prev.cases.map((c) =>
-          c.id === caseId
-            ? {
-                ...c,
-                evidence: [item, ...c.evidence],
-                events: [
-                  ...c.events,
-                  {
-                    id: `ev-${Date.now()}`,
-                    caseId,
-                    dayLabel: 'Today',
-                    title: 'Evidence added to vault',
-                    detail: `${item.label} (${item.redactedPreview ? 'redacted preview' : 'original'}).`,
-                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    type: 'evidence',
-                  },
-                ],
-              }
-            : c
-        ),
+        cases: prev.cases.map((c) => {
+          if (c.id !== caseId) return c;
+          if (c.evidence.length >= MAX_EVIDENCE_FILES_PER_CASE) {
+            rejectedForLimit = true;
+            return c;
+          }
+          return {
+            ...c,
+            evidence: [item, ...c.evidence],
+            events: [
+              ...c.events,
+              {
+                id: `ev-${Date.now()}`,
+                caseId,
+                dayLabel: 'Today',
+                title: 'Evidence added to vault',
+                detail: `${item.label} (${item.redactedPreview ? 'redacted preview' : 'original'}).`,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                type: 'evidence',
+              },
+            ],
+          };
+        }),
       }));
+      if (rejectedForLimit) {
+        showToast(`Maximum ${MAX_EVIDENCE_FILES_PER_CASE} evidence files allowed per case.`);
+        return;
+      }
       awardPoints('evidence_upload', 5, 3, 'evidenceUploaded', 'Evidence secured in vault');
       if (isSupabaseConfigured && authUser?.id) {
         void uploadEvidenceRecord({ userId: authUser.id, caseId, item });
       }
     },
-    [awardPoints, authUser?.id]
+    [awardPoints, authUser?.id, showToast]
   );
 
   const deleteEvidenceFromCase = useCallback((caseId: string, evidenceId: string) => {
@@ -827,15 +890,17 @@ export function useJagrikStore() {
       userLat?: number | null;
       userLng?: number | null;
       radiusMeters?: number | null;
+      force?: boolean;
     }) => {
-      if (!isSupabaseConfigured) return;
+      if (!isSupabaseConfigured || getEffectiveDataMode() === 'demo') return;
       const res = await fetchCommunityReports({
         userLat: params?.userLat,
         userLng: params?.userLng,
         radiusMeters: params?.radiusMeters ?? null,
         fallbackReports: [],
+        force: params?.force,
       });
-      if (res.source === 'supabase' && res.reports.length > 0) {
+      if (res.source === 'supabase' && !res.fromCache && res.reports.length > 0) {
         setState((prev) => ({
           ...prev,
           communityReports: res.reports.map(hydrateCommunityReport),
@@ -986,6 +1051,7 @@ export function useJagrikStore() {
 
   const signOutAccount = useCallback(async () => {
     await signOutSupabase();
+    lastSyncedProfileJsonRef.current = null;
     setAuthUser(null);
     setNeedsOnboarding(false);
     setState((prev) => ({

@@ -15,6 +15,10 @@ server.js
 .env.*.local
 !.env.example
 
+# Private keys & certificates
+*.key
+*.pem
+
 # Logs
 *.log
 npm-debug.log*

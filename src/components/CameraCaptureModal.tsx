@@ -1,6 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { useLanguage } from '../i18n/LanguageContext';
+import {
+  DEFAULT_IMAGE_QUALITY,
+  DEFAULT_MAX_IMAGE_WIDTH,
+  formatBytes,
+  MAX_RAW_IMAGE_BYTES,
+  supportsWebpEncoding,
+} from '../lib/imageUtils';
 
 export interface CameraCaptureResult {
   dataUrl: string;
@@ -17,8 +24,8 @@ interface CameraCaptureModalProps {
 
 type CameraPermState = 'prompt' | 'requesting' | 'granted' | 'denied' | 'unavailable';
 
-const MAX_DIM = 1000;
-const JPEG_QUALITY = 0.78;
+const MAX_DIM = DEFAULT_MAX_IMAGE_WIDTH;
+const JPEG_QUALITY = DEFAULT_IMAGE_QUALITY;
 
 function estimateDataUrlBytes(dataUrl: string): number {
   const comma = dataUrl.indexOf(',');
@@ -336,7 +343,8 @@ export function CameraCaptureModal({
     if (!ctx) return;
     ctx.drawImage(video, 0, 0, tw, th);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+    const mime = supportsWebpEncoding() ? 'image/webp' : 'image/jpeg';
+    const dataUrl = canvas.toDataURL(mime, JPEG_QUALITY);
     const sizeBytes = estimateDataUrlBytes(dataUrl);
 
     // Stop camera tracks immediately on capture so the LED never stays stuck on
@@ -362,6 +370,13 @@ export function CameraCaptureModal({
   const handleFileFallback = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_RAW_IMAGE_BYTES) {
+      setErrorMsg(
+        `"${file.name || 'Image'}" is ${formatBytes(file.size)}. Please choose an image under 2 MB.`
+      );
+      e.target.value = '';
+      return;
+    }
     requestIdRef.current += 1;
     stopStream();
     setQrWarning(null);
@@ -382,7 +397,8 @@ export function CameraCaptureModal({
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         ctx.drawImage(img, 0, 0, tw, th);
-        const compressed = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+        const mime = supportsWebpEncoding() ? 'image/webp' : 'image/jpeg';
+        const compressed = canvas.toDataURL(mime, JPEG_QUALITY);
         setPreviewDataUrl(compressed);
         setPreviewBytes(estimateDataUrlBytes(compressed));
 
@@ -429,7 +445,7 @@ export function CameraCaptureModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="modal-enter w-full max-w-xl rounded-sm bg-dark-card border border-dark-outline overflow-hidden flex flex-col max-h-[92dvh]"
+        className="modal-enter w-full max-w-xl rounded-sm bg-dark-card border border-dark-outline overflow-y-auto flex flex-col max-h-[90dvh]"
       >
         {/* Header */}
         <div className="px-4 py-3 border-b border-dark-outline bg-dark-surface flex items-center justify-between gap-2">
@@ -462,7 +478,7 @@ export function CameraCaptureModal({
               type="button"
               onClick={handleClose}
               aria-label={t('common.close')}
-              className="w-9 h-9 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface hover:border-primary hover:text-primary inline-flex items-center justify-center"
+              className="w-10 h-10 sm:w-9 sm:h-9 shrink-0 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface hover:border-primary hover:text-primary inline-flex items-center justify-center"
             >
               <span className="material-symbols-outlined" aria-hidden="true">
                 close
@@ -664,7 +680,7 @@ export function CameraCaptureModal({
         )}
 
         {/* Controls Footer */}
-        <div className="px-4 py-3 border-t border-dark-outline bg-dark-card flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-dark-outline bg-dark-card flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[10px] text-dark-muted max-w-[260px]">
             {t('cam.privacyNote')}
           </span>

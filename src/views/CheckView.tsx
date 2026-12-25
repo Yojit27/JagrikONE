@@ -79,6 +79,7 @@ export function CheckView({
   const [secretNotice, setSecretNotice] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const resultsRef = useRef<HTMLElement | null>(null);
 
   const voice = useVoiceInput({
     languageCode,
@@ -178,6 +179,9 @@ export function CheckView({
 
     setScanning(true);
     setResult(null);
+    window.setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
 
     const base64Body =
       imagePreview && imagePreview.includes(',') ? imagePreview.split(',')[1] : undefined;
@@ -241,15 +245,15 @@ export function CheckView({
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline">
       {/* Header Row */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-md bg-dark-surface">
-        <div className="flex flex-col gap-gutter-xs max-w-2xl">
-          <span className="font-mono text-mono-sm text-primary uppercase">
+      <section className="px-3.5 py-3 sm:p-6 md:p-8 lg:p-10 flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-3 md:gap-4 lg:gap-5 bg-dark-surface">
+        <div className="flex flex-col gap-1 sm:gap-gutter-xs max-w-2xl">
+          <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
             {t('check.eyebrow')}
           </span>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-dark-on-surface">
+          <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-surface">
             {t('check.title')}
           </h1>
-          <p className="font-body text-body-md text-dark-muted">
+          <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted">
             {t('check.sub')}
           </p>
         </div>
@@ -257,77 +261,106 @@ export function CheckView({
         <button
           type="button"
           onClick={() => setCallMode((v) => !v)}
-          className={`inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-sm border font-label text-label-md transition-colors whitespace-nowrap w-fit ${
+          className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 h-8 md:h-11 px-3 md:px-5 rounded-full md:rounded-sm border font-label text-[11.5px] md:text-[14px] font-semibold transition-colors whitespace-nowrap w-fit ${
             callMode
               ? 'bg-danger text-on-danger border-danger'
               : 'bg-danger-surface text-on-danger-surface border-danger hover:bg-danger hover:text-on-danger'
           }`}
         >
-          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+          <span className="material-symbols-outlined text-[16px] md:text-title-md" aria-hidden="true">
             phone_in_talk
           </span>
           <span>{callMode ? t('check.callModeExit') : t('check.callModeEnter')}</span>
         </button>
       </section>
 
-      {/* Calm Full-Focus "Scam Call in Progress" Checklist */}
+      {/* Calm Full-Focus "Scam Call in Progress" Checklist (full-screen overlay on < md) */}
       {callMode && (
-        <section className="p-gutter-lg lg:p-gutter-xl bg-danger-surface/65 border-b border-danger flex flex-col gap-gutter-md">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="font-mono text-mono-sm text-danger uppercase">
-                Live Calm Checklist · Caller still on the line
-              </span>
-              <h2 className="font-headline text-headline-md text-on-danger-surface">
-                Take a slow breath. You are in control.
-              </h2>
-            </div>
-            <span className="font-label text-label-sm text-on-danger-surface/80 max-w-xs">
-              Honesty note: A web page cannot listen to your live phone call. Use these giant steps calmly.
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
-            {CALL_CHECKLIST.map((item, i) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() =>
-                  setCallChecks((prev) => prev.map((v, idx) => (idx === i ? !v : v)))
-                }
-                className={`p-gutter-lg rounded-sm border text-left flex items-center gap-3 min-h-16 transition-colors ${
-                  callChecks[i]
-                    ? 'bg-safe-surface border-safe text-on-safe-surface'
-                    : 'bg-dark-card border-danger/60 text-dark-on-card hover:border-primary'
-                }`}
-              >
-                <span className="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">
-                  {callChecks[i] ? 'check_circle' : 'radio_button_unchecked'}
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-label="Scam call in progress checklist"
+          className="fixed inset-0 z-50 overflow-y-auto md:static md:inset-auto md:z-auto p-4 sm:p-gutter-lg lg:p-gutter-xl bg-dark-surface md:bg-danger-surface/65 border-b border-danger flex flex-col justify-between md:justify-start gap-4 sm:gap-gutter-md"
+        >
+          <div className="flex flex-col gap-4 sm:gap-gutter-md">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="font-mono text-mono-sm text-danger uppercase">
+                  Live Calm Checklist · Caller still on the line
                 </span>
-                <span className="font-title text-title-md">{item}</span>
+                <h2 className="font-headline text-[20px] md:text-headline-md text-on-danger-surface">
+                  Take a slow breath. You are in control.
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCallMode(false)}
+                aria-label={t('common.close')}
+                className="md:hidden w-9 h-9 rounded-full bg-dark-card border border-dark-outline text-dark-on-surface flex items-center justify-center shrink-0"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  close
+                </span>
               </button>
-            ))}
+              <span className="hidden md:inline font-label text-label-sm text-on-danger-surface/80 max-w-xs">
+                Honesty note: A web page cannot listen to your live phone call. Use these giant steps calmly.
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-gutter-sm">
+              {CALL_CHECKLIST.map((item, i) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() =>
+                    setCallChecks((prev) => prev.map((v, idx) => (idx === i ? !v : v)))
+                  }
+                  className={`p-3.5 sm:p-gutter-lg rounded-sm border text-left flex items-center gap-3 min-h-14 sm:min-h-16 transition-colors ${
+                    callChecks[i]
+                      ? 'bg-safe-surface border-safe text-on-safe-surface'
+                      : 'bg-dark-card border-danger/60 text-dark-on-card hover:border-primary'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">
+                    {callChecks[i] ? 'check_circle' : 'radio_button_unchecked'}
+                  </span>
+                  <span className="font-title text-[14px] sm:text-title-md">{item}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenEmergency}
-            className="w-full min-h-14 px-6 py-3 rounded-sm bg-danger text-on-danger font-title text-title-lg flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              emergency
-            </span>
-            <span>I already shared something / lost money → Emergency 1930</span>
-          </button>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCallMode(false);
+                onOpenEmergency();
+              }}
+              className="w-full min-h-12 sm:min-h-14 px-5 py-3 rounded-sm bg-danger text-on-danger font-title text-[15px] sm:text-title-lg flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                emergency
+              </span>
+              <span>I already shared something / lost money → Emergency 1930</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCallMode(false)}
+              className="md:hidden w-full min-h-10 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] uppercase text-dark-on-surface"
+            >
+              Return to Checker
+            </button>
+          </div>
         </section>
       )}
 
       {/* Main Checker Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline">
         {/* Left: Input Controls */}
-        <section className="lg:col-span-7 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md bg-dark-card">
+        <section className="lg:col-span-7 p-3 sm:p-gutter-lg lg:p-gutter-xl flex flex-col gap-2.5 sm:gap-gutter-md bg-dark-card">
           {/* Input Mode Segmented Control */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-xs p-1 rounded-sm bg-dark-surface border border-dark-outline">
+          <div className="grid grid-cols-4 gap-1 sm:gap-gutter-xs p-1 rounded-sm bg-dark-surface border border-dark-outline">
             {(
               [
                 ['text', t('check.modeText'), 'sms'],
@@ -343,16 +376,16 @@ export function CheckView({
                   setMode(id);
                   setQrStatus(null);
                 }}
-                className={`min-h-10 px-2.5 py-2 rounded-sm font-label text-label-md flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                className={`min-h-9 sm:min-h-10 px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-sm font-label text-[11px] sm:text-label-md flex items-center justify-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap ${
                   mode === id
                     ? 'bg-primary text-on-primary'
                     : 'text-dark-muted hover:text-dark-on-surface hover:bg-dark-elevated'
                 }`}
               >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                <span className="material-symbols-outlined text-[15px] sm:text-title-md" aria-hidden="true">
                   {icon}
                 </span>
-                <span>{label}</span>
+                <span className="truncate">{label}</span>
               </button>
             ))}
           </div>
@@ -389,11 +422,11 @@ export function CheckView({
                     ? 'Upload a QR code photo or screenshot to decode locally'
                     : 'Upload a suspicious SMS, WhatsApp, or payment screenshot'}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setCameraOpen(true)}
-                    className="inline-flex items-center gap-2 min-h-10 px-4 py-2 rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-lime-soft transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-11 sm:min-h-10 px-4 py-2 rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-lime-soft transition-colors"
                   >
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                       {mode === 'qr' ? 'qr_code_scanner' : 'photo_camera'}
@@ -402,7 +435,7 @@ export function CheckView({
                   </button>
                   <label
                     htmlFor="checker-upload"
-                    className="cursor-pointer inline-flex items-center gap-2 min-h-10 px-4 py-2 rounded-sm bg-dark-elevated border border-primary/50 text-primary font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors"
+                    className="cursor-pointer inline-flex items-center justify-center gap-2 min-h-11 sm:min-h-10 px-4 py-2 rounded-sm bg-dark-elevated border border-primary/50 text-primary font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors"
                   >
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                       upload
@@ -413,7 +446,7 @@ export function CheckView({
                     <button
                       type="button"
                       onClick={clearImage}
-                      className="inline-flex items-center gap-1 min-h-10 px-3 py-2 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-label-sm"
+                      className="inline-flex items-center justify-center gap-1 min-h-11 sm:min-h-10 px-3 py-2 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-label-sm"
                     >
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                         delete
@@ -496,7 +529,7 @@ export function CheckView({
             </div>
             <textarea
               id="scam-input"
-              rows={mode === 'url' ? 2 : 4}
+              rows={mode === 'url' ? 2 : 3}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
@@ -504,7 +537,7 @@ export function CheckView({
                   ? 'e.g. https://pay-bill-now.xyz/update'
                   : 'e.g. "Your electricity will be cut tonight unless you pay via this link..."'
               }
-              className="w-full p-gutter-md rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md focus:border-primary focus:outline-none"
+              className="w-full p-2.5 sm:p-gutter-md rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md focus:border-primary focus:outline-none"
             />
             <VoiceFeedback voice={voice} />
           </div>
@@ -530,12 +563,12 @@ export function CheckView({
             </div>
           )}
 
-          {/* Sample Quick-Test Chips */}
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-mono-sm text-dark-muted uppercase">
+          {/* Sample Quick-Test Chips (1 horizontal strip on mobile) */}
+          <div className="flex flex-col gap-1.5 sm:gap-2">
+            <span className="font-mono text-[10px] sm:text-mono-sm text-dark-muted uppercase">
               Quick-test samples (illustrative)
             </span>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex overflow-x-auto scrollbar-none gap-1.5 sm:flex-wrap sm:gap-2 -mx-1 px-1 pb-0.5">
               {SAMPLE_CHIPS.map((chip) => (
                 <button
                   key={chip.label}
@@ -546,7 +579,7 @@ export function CheckView({
                     setContextText('');
                     clearImage();
                   }}
-                  className="px-3 py-1.5 rounded-full bg-dark-elevated border border-dark-outline font-label text-label-sm text-dark-on-elevated hover:border-primary hover:text-primary transition-colors"
+                  className="shrink-0 sm:shrink px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-dark-elevated border border-dark-outline font-label text-[11.5px] sm:text-label-sm text-dark-on-elevated hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
                 >
                   {chip.label}
                 </button>
@@ -558,7 +591,7 @@ export function CheckView({
             type="button"
             onClick={() => handleRunCheck(false)}
             disabled={scanning}
-            className="group w-full min-h-12 px-6 py-3 rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-lime-soft transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+            className="group w-full min-h-11 sm:min-h-12 px-5 sm:px-6 py-2.5 sm:py-3 rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-lime-soft transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <span>{scanning ? t('check.analyzing') : t('check.runBtn')}</span>
             <span className="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">
@@ -567,8 +600,13 @@ export function CheckView({
           </button>
         </section>
 
-        {/* Right: Output Card / Animated Scan */}
-        <section className="lg:col-span-5 p-gutter-lg lg:p-gutter-xl bg-dark-surface flex flex-col justify-between gap-gutter-lg">
+        {/* Right: Output Card / Animated Scan (hidden on < lg until scanning or result exists) */}
+        <section
+          ref={resultsRef}
+          className={`${
+            scanning || result ? 'flex' : 'hidden lg:flex'
+          } lg:col-span-5 p-3.5 sm:p-gutter-lg lg:p-gutter-xl bg-dark-surface flex-col justify-between gap-gutter-lg`}
+        >
           {scanning && (
             <div className="my-auto py-gutter-xl flex flex-col items-center justify-center gap-gutter-md text-center">
               <div>

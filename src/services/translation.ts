@@ -69,6 +69,8 @@ export function isAlreadyInTargetScript(text: string, targetLangCode: string): b
   return targetMatches / (targetMatches + latinMatches) >= 0.6;
 }
 
+const MAX_CACHE_ENTRIES = 250;
+const MAX_CACHE_BYTES = 400 * 1024; // ~400 KB budget for cached translations
 const memCache = new Map<string, string>();
 const inflight = new Map<string, Promise<TranslateTextResult>>();
 
@@ -76,6 +78,63 @@ export interface TranslateTextResult {
   text: string;
   translated: boolean;
   source: 'cache' | 'gemini' | 'original';
+}
+
+function getTranslationCacheKeys(): string[] {
+  const keys: string[] = [];
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith(CACHE_PREFIX)) {
+        keys.push(k);
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return keys;
+}
+
+/**
+ * Automatically trims old `j1_tr_v1_*` entries from localStorage so browser
+ * storage never hits quota on Free-Tier/mobile devices.
+ */
+export function trimTranslationCache(removeFraction = 0.5): number {
+  const keys = getTranslationCacheKeys();
+  if (keys.length === 0) return 0;
+  const toRemoveCount = Math.max(1, Math.ceil(keys.length * removeFraction));
+  const targets = keys.slice(0, toRemoveCount);
+  let removed = 0;
+  for (const k of targets) {
+    try {
+      window.localStorage.removeItem(k);
+      memCache.delete(k.slice(CACHE_PREFIX.length));
+      removed += 1;
+    } catch {
+      // ignore
+    }
+  }
+  return removed;
+}
+
+function enforceTranslationCacheBudget(): void {
+  try {
+    const keys = getTranslationCacheKeys();
+    if (keys.length >= MAX_CACHE_ENTRIES) {
+      trimTranslationCache(0.4);
+      return;
+    }
+    let totalChars = 0;
+    for (const k of keys) {
+      const v = window.localStorage.getItem(k);
+      if (v) totalChars += k.length + v.length;
+    }
+    if (totalChars * 2 >= MAX_CACHE_BYTES) {
+      trimTranslationCache(0.4);
+    }
+  } catch {
+    // ignore storage inspection errors
+  }
 }
 
 function readCache(key: string): string | null {
@@ -95,9 +154,16 @@ function readCache(key: string): string | null {
 function writeCache(key: string, value: string): void {
   memCache.set(key, value);
   try {
+    enforceTranslationCacheBudget();
     window.localStorage.setItem(CACHE_PREFIX + key, value);
   } catch {
-    // ignore quota errors
+    // Quota exceeded — trim old j1_tr_v1_* entries and retry once
+    try {
+      trimTranslationCache(0.5);
+      window.localStorage.setItem(CACHE_PREFIX + key, value);
+    } catch {
+      // Give up silently on persistent storage restriction
+    }
   }
 }
 

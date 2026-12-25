@@ -36,7 +36,7 @@ interface ReportDetailDrawerProps {
   onFastForwardDispatch?: (reportId: string) => void;
   onCheckSimilar: () => void;
   onReportSimilar: (category: ScamCategory, contactMethod: ContactMethod) => void;
-  onOpenEmergency: () => void;
+  onOpenEmergency: (affectedBank?: string) => void;
   onOpenMyCases: () => void;
   onSubmitDispute: (dispute: Omit<DisputeRecord, 'id' | 'submittedAt'>) => void;
 }
@@ -240,25 +240,35 @@ export function ReportDetailDrawer({
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="drawer-enter w-full max-w-xl h-full bg-dark-card border-l border-dark-outline flex flex-col overflow-hidden"
+        className="drawer-enter w-full sm:max-w-xl h-dvh bg-dark-card sm:border-l border-dark-outline flex flex-col overflow-hidden"
       >
-        {/* Top Bar */}
-        <div className="p-gutter-md lg:px-gutter-lg border-b border-dark-outline bg-dark-surface flex items-center justify-between gap-gutter-sm shrink-0">
+        {/* Sticky Top Bar */}
+        <div className="px-4 py-3 lg:px-gutter-lg border-b border-dark-outline bg-dark-surface flex items-center justify-between gap-2 shrink-0">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="sm:hidden inline-flex items-center gap-1 pr-2 font-mono text-[12px] text-primary active:opacity-70"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                arrow_back
+              </span>
+              <span>Back</span>
+            </button>
             {isCommunity ? (
               <>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-elevated border border-primary/40 font-label text-label-sm text-dark-on-surface">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-elevated border border-primary/40 font-label text-[12px] text-dark-on-surface">
                   <span className="material-symbols-outlined text-label-md text-primary" aria-hidden="true">
                     shield_lock
                   </span>
                   <span>{t('home.anonCitizen')}</span>
                 </span>
-                <span className="font-mono text-mono-sm text-dark-muted uppercase">
+                <span className="hidden sm:inline font-mono text-mono-sm text-dark-muted uppercase">
                   {t('home.identityHidden')}
                 </span>
               </>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-safe-surface border border-safe font-label text-label-sm text-on-safe-surface">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-safe-surface border border-safe font-label text-[12px] text-on-safe-surface">
                 <span className="material-symbols-outlined text-label-md text-safe" aria-hidden="true">
                   lock_person
                 </span>
@@ -271,7 +281,7 @@ export function ReportDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close report details"
-            className="w-9 h-9 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface hover:border-primary hover:text-primary inline-flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface hover:border-primary hover:text-primary inline-flex items-center justify-center shrink-0 active:scale-[0.95]"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               close
@@ -280,7 +290,7 @@ export function ReportDetailDrawer({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-gutter-lg flex flex-col gap-4 sm:gap-gutter-md">
           {/* Header Badges + Title */}
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex flex-wrap items-center gap-2">
@@ -467,6 +477,16 @@ export function ReportDetailDrawer({
                 >
                   {lossRange}
                 </span>
+                {!isCommunity && cyberCase?.affectedBank && (
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-dark-on-surface pt-1">
+                    <span className="material-symbols-outlined text-[14px] text-danger shrink-0" aria-hidden="true">
+                      account_balance
+                    </span>
+                    <span>
+                      {t('bank.draftLabel')}: {cyberCase.affectedBank}
+                    </span>
+                  </span>
+                )}
               </div>
               <div className="p-gutter-md flex flex-col gap-1">
                 <span className="font-mono text-mono-sm text-dark-muted uppercase">
@@ -682,75 +702,6 @@ export function ReportDetailDrawer({
             </button>
           )}
 
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-2">
-            {report && (
-              <button
-                type="button"
-                onClick={() => onCorroborate(report.id)}
-                disabled={report.userSupported}
-                className={`w-full min-h-11 px-4 rounded-sm font-label text-label-md border transition-colors ${
-                  report.userSupported
-                    ? 'bg-safe-surface border-safe text-on-safe-surface cursor-default'
-                    : 'bg-primary text-on-primary border-primary hover:bg-lime-soft'
-                }`}
-              >
-                {report.userSupported
-                  ? t('home.addedToBundle')
-                  : t('home.thisHappened')}
-              </button>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onCheckSimilar();
-                }}
-                className="min-h-11 px-4 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-label-sm hover:border-primary"
-              >
-                {t('home.checkSimilar')}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onReportSimilar(category, contactMethod);
-                }}
-                className="min-h-11 px-4 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-label-sm hover:border-primary"
-              >
-                {t('home.reportSimilar')}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {moneyLost && (
-                <button
-                  type="button"
-                  onClick={onOpenEmergency}
-                  className="min-h-11 px-4 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-label-sm hover:opacity-95"
-                >
-                  {t('home.call1930')}
-                </button>
-              )}
-              <a
-                href="https://sancharsaathi.gov.in/sfc/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`min-h-11 px-4 rounded-sm bg-dark-surface border border-dark-outline text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1.5 hover:border-primary ${
-                  moneyLost ? '' : 'sm:col-span-2'
-                }`}
-              >
-                <span>{t('home.reportOnChakshu')}</span>
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  open_in_new
-                </span>
-              </a>
-            </div>
-          </div>
-
           {/* Dispute / Request Takedown */}
           <div className="pt-gutter-sm border-t border-dark-outline flex flex-col gap-gutter-sm">
             {!disputeOpen ? (
@@ -784,23 +735,64 @@ export function ReportDetailDrawer({
                   value={disputeReason}
                   onChange={(e) => setDisputeReason(e.target.value)}
                   placeholder={t('home.disputeReasonPlaceholder')}
-                  className="p-2.5 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface font-body text-body-md focus:border-primary focus:outline-none"
+                  className="p-2.5 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface font-body text-base sm:text-body-md focus:border-primary focus:outline-none"
                 />
                 <input
                   type="text"
                   value={disputeContact}
                   onChange={(e) => setDisputeContact(e.target.value)}
                   placeholder={t('home.disputeContactPlaceholder')}
-                  className="min-h-10 px-3 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface font-body text-body-md focus:border-primary focus:outline-none"
+                  className="min-h-11 px-3 rounded-sm bg-dark-card border border-dark-outline text-dark-on-surface font-body text-base sm:text-body-md focus:border-primary focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="min-h-10 px-4 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-lime-soft"
+                  className="min-h-11 px-4 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-lime-soft active:scale-[0.98]"
                 >
                   {t('home.submitDispute')}
                 </button>
               </form>
             )}
+          </div>
+        </div>
+
+        {/* Sticky Bottom Action Bar (mobile-first, crisp safe-area padding) */}
+        <div className="shrink-0 border-t border-dark-outline bg-dark-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2">
+          {report && (
+            <button
+              type="button"
+              onClick={() => onCorroborate(report.id)}
+              disabled={report.userSupported}
+              className={`w-full min-h-11 px-4 rounded-sm font-label text-[14px] font-semibold border transition-colors active:scale-[0.98] ${
+                report.userSupported
+                  ? 'bg-safe-surface border-safe text-on-safe-surface cursor-default'
+                  : 'bg-primary text-on-primary border-primary hover:bg-lime-soft'
+              }`}
+            >
+              {report.userSupported
+                ? t('home.addedToBundle')
+                : t('home.thisHappened')}
+            </button>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onReportSimilar(category, contactMethod);
+              }}
+              className="min-h-11 px-3 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-[13px] hover:border-primary active:scale-[0.98] truncate"
+            >
+              {t('home.reportSimilar')}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenEmergency(!isCommunity ? cyberCase?.affectedBank : undefined)}
+              className="min-h-11 px-3 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-[13px] font-semibold hover:opacity-95 active:scale-[0.98] truncate"
+            >
+              {t('home.call1930')}
+            </button>
           </div>
         </div>
       </aside>

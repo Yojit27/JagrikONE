@@ -108,20 +108,20 @@ export function HeaderNav({
 
       {/* Single Top Architectural Bar (Desktop + Mobile, NO bottom mobile nav bar) */}
       <header className="sticky top-0 z-30 w-full bg-dark-surface/95 backdrop-blur border-b border-dark-outline">
-        <div className="w-full px-5 sm:px-8 lg:px-10 h-14 lg:h-16 flex items-center justify-between gap-2 min-w-0">
+        <div className="w-full px-3 h-[52px] sm:px-5 sm:h-14 md:h-16 md:px-6 lg:px-10 flex items-center justify-between gap-2 min-w-0">
           {/* Brand Logo */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="flex items-center gap-2 shrink-0 focus-visible:outline-primary"
+            className="flex items-center gap-1.5 md:gap-2 min-w-0 shrink focus-visible:outline-primary active:scale-[0.98] transition-transform"
           >
-            <span className="hidden sm:inline-flex">
+            <span className="hidden md:inline-flex shrink-0">
               <CircuitShieldLogo size={30} />
             </span>
-            <span className="inline-flex sm:hidden">
-              <CircuitShieldLogo size={28} />
+            <span className="inline-flex md:hidden shrink-0">
+              <CircuitShieldLogo size={22} />
             </span>
-            <span className="font-headline text-title-lg tracking-tight text-dark-on-surface whitespace-nowrap">
+            <span className="font-headline text-[14px] font-semibold md:text-title-lg tracking-tight text-dark-on-surface truncate">
               JagrikONE
             </span>
           </button>
@@ -153,7 +153,7 @@ export function HeaderNav({
                   type="button"
                   onMouseEnter={() => moveSliderTo(item.id)}
                   onClick={() => handleNav(item.id)}
-                  className={`relative z-10 px-2 xl:px-2.5 py-1.5 rounded-full font-label text-[12px] xl:text-[13px] whitespace-nowrap transition-colors duration-200 shrink-0 ${
+                  className={`relative z-10 px-2.5 xl:px-3 py-1.5 rounded-full font-label text-[13px] xl:text-[14px] whitespace-nowrap transition-colors duration-200 shrink-0 ${
                     isActive
                       ? 'text-primary'
                       : 'text-dark-muted hover:text-dark-on-surface'
@@ -166,16 +166,16 @@ export function HeaderNav({
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-gutter-xs shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-gutter-xs shrink-0">
             {activeTab !== 'home' && (
               <button
                 type="button"
                 onClick={onOpenEmergency}
                 aria-label={t('common.emergency1930')}
                 title={t('common.emergency1930')}
-                className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-full bg-danger-surface border border-danger text-on-danger-surface font-mono text-mono-sm hover:bg-danger hover:text-on-danger transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1 h-8 w-8 md:h-9 md:w-auto md:px-2.5 rounded-full bg-danger-surface border border-danger text-on-danger-surface font-mono text-[11px] md:text-mono-sm hover:bg-danger hover:text-on-danger transition-colors whitespace-nowrap active:scale-[0.96]"
               >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                <span className="material-symbols-outlined text-[16px] md:text-title-md" aria-hidden="true">
                   emergency
                 </span>
                 <span className="hidden xl:inline">1930</span>
@@ -186,9 +186,9 @@ export function HeaderNav({
               type="button"
               onClick={onOpenLanguage}
               aria-label={t('common.chooseLanguage')}
-              className="inline-flex items-center gap-1 min-h-9 px-2.5 sm:px-3 rounded-full bg-dark-card border border-dark-outline text-dark-on-card font-mono text-mono-sm hover:border-primary transition-colors duration-200 whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-2 md:h-9 md:px-3 rounded-full bg-dark-card border border-dark-outline text-dark-on-card font-mono text-[11px] md:text-mono-sm hover:border-primary transition-colors duration-200 whitespace-nowrap active:scale-[0.96]"
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              <span className="material-symbols-outlined text-[15px] md:text-title-md" aria-hidden="true">
                 language
               </span>
               <span>{currentLang.shortLabel}</span>
@@ -207,13 +207,13 @@ export function HeaderNav({
               type="button"
               onClick={() => handleNav('profile')}
               aria-label={t('nav.profile')}
-              className={`inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors duration-200 ${
+              className={`inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full border transition-colors duration-200 active:scale-[0.96] ${
                 activeTab === 'profile'
                   ? 'bg-dark-elevated border-primary text-primary'
                   : 'bg-dark-card border-dark-outline text-dark-on-card hover:border-primary'
               }`}
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              <span className="material-symbols-outlined text-[18px] md:text-title-md" aria-hidden="true">
                 person
               </span>
             </button>
@@ -223,9 +223,9 @@ export function HeaderNav({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t('nav.openMenu')}
-              className="inline-flex xl:hidden items-center justify-center w-9 h-9 rounded-full bg-dark-card border border-primary/50 text-primary hover:bg-dark-elevated transition-colors"
+              className="inline-flex xl:hidden items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-dark-card border border-primary/50 text-primary hover:bg-dark-elevated transition-colors active:scale-[0.96]"
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              <span className="material-symbols-outlined text-[18px] md:text-title-md" aria-hidden="true">
                 menu
               </span>
             </button>
@@ -244,15 +244,20 @@ export function HeaderNav({
         >
           <nav
             onClick={(e) => e.stopPropagation()}
-            className="drawer-enter w-72 max-w-[82vw] h-full bg-dark-card border-l border-dark-outline p-gutter-lg flex flex-col gap-gutter-sm overflow-y-auto"
+            className="drawer-enter w-[82vw] max-w-[300px] h-dvh bg-dark-card border-l border-dark-outline px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col gap-1.5 overflow-hidden"
           >
-            <div className="flex items-center justify-between pb-gutter-sm border-b border-dark-outline">
-              <span className="font-mono text-mono-sm text-primary uppercase">{t('nav.navigation')}</span>
+            <div className="flex items-center justify-between pb-3 border-b border-dark-outline shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <CircuitShieldLogo size={22} />
+                <span className="font-mono text-mono-sm text-primary uppercase truncate">
+                  {t('nav.navigation')}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label={t('nav.closeMenu')}
-                className="w-9 h-9 rounded-full bg-dark-elevated border border-dark-outline text-dark-on-elevated flex items-center justify-center"
+                className="w-10 h-10 rounded-full bg-dark-elevated border border-dark-outline text-dark-on-elevated flex items-center justify-center active:scale-[0.95] transition-transform shrink-0"
               >
                 <span className="material-symbols-outlined" aria-hidden="true">
                   close
@@ -260,40 +265,51 @@ export function HeaderNav({
               </button>
             </div>
 
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNav(item.id)}
-                  className={`px-4 py-2.5 rounded-full flex items-center gap-3 font-label text-label-md text-left transition-colors ${
-                    isActive
-                      ? 'bg-dark-elevated border border-primary/40 text-primary'
-                      : 'text-dark-on-card hover:bg-dark-elevated border border-transparent'
-                  }`}
-                >
-                  <span
-                    className={`material-symbols-outlined text-title-md ${
-                      isActive ? 'text-primary' : item.id === 'profile' ? 'text-dark-muted' : 'text-primary'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {item.icon}
-                  </span>
-                  <span>{t(`nav.${item.id}` as any)}</span>
-                </button>
-              );
-            })}
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none py-1 flex flex-col gap-1">
+              {NAV_ITEMS.map((item, idx) => {
+                const isActive = activeTab === item.id;
+                const showDivider = idx === 4 || idx === 6 || idx === 9;
+                return (
+                  <React.Fragment key={item.id}>
+                    {showDivider && (
+                      <div className="my-1.5 h-px bg-dark-outline/80 mx-2" aria-hidden="true" />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleNav(item.id)}
+                      className={`w-full min-h-11 px-3.5 py-2.5 rounded-full flex items-center gap-3 font-label text-[15px] text-left transition-colors active:scale-[0.98] ${
+                        isActive
+                          ? 'bg-dark-elevated border border-primary/45 text-primary font-semibold'
+                          : 'text-dark-on-card hover:bg-dark-elevated border border-transparent'
+                      }`}
+                    >
+                      <span
+                        className={`material-symbols-outlined text-[20px] shrink-0 ${
+                          isActive
+                            ? 'text-primary'
+                            : item.id === 'profile'
+                            ? 'text-dark-muted'
+                            : 'text-primary'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="truncate">{t(`nav.${item.id}` as any)}</span>
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+            </div>
 
-            <div className="mt-auto pt-gutter-md border-t border-dark-outline flex flex-col gap-gutter-sm">
+            <div className="pt-3 border-t border-dark-outline flex flex-col gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setDrawerOpen(false);
                   onOpenEmergency();
                 }}
-                className="w-full px-4 py-3 rounded-sm bg-danger-surface border border-danger text-on-danger-surface flex items-center justify-between font-label text-label-md"
+                className="w-full min-h-11 px-4 py-2.5 rounded-sm bg-danger-surface border border-danger text-on-danger-surface flex items-center justify-between font-label text-[14px] font-semibold active:scale-[0.98] transition-transform"
               >
                 <span className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-danger" aria-hidden="true">
@@ -305,7 +321,7 @@ export function HeaderNav({
                   north_east
                 </span>
               </button>
-              <p className="font-label text-label-sm text-dark-muted">
+              <p className="font-label text-[11px] text-dark-muted leading-snug">
                 {t('nav.brandSub')}
               </p>
             </div>

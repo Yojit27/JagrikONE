@@ -157,22 +157,22 @@ export function HelpView({
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline">
       {/* Header */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
-        <div className="flex flex-col gap-gutter-xs max-w-2xl">
-          <span className="font-mono text-mono-sm text-primary uppercase">
+      <section className="px-3.5 py-2.5 sm:p-6 md:p-8 lg:p-10 flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-3 md:gap-4 lg:gap-5">
+        <div className="flex flex-col gap-0.5 sm:gap-gutter-xs max-w-2xl">
+          <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
             {t('help.eyebrow')}
           </span>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-dark-on-surface">
+          <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-surface">
             {t('help.title')}
           </h1>
-          <p className="font-body text-body-md text-dark-muted">
+          <p className="hidden sm:block font-body text-body-md text-dark-muted">
             Conversational cyber-safety help powered by {serviceStatus.model || 'gemini-3.5-flash-lite'}, grounded in our Awareness Library, 7 Golden Rules, and official routing docs. Ready to file a complaint? Switch to the <button type="button" onClick={() => onSelectTab('report')} className="text-primary underline">Incident Reporting Assistant</button>.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           {serviceStatus.mode === 'live' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-dark-card border border-safe/40 font-mono text-[11px] uppercase tracking-wider text-safe">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-sm bg-dark-card border border-safe/40 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-safe">
               <span className="w-1.5 h-1.5 rounded-full bg-safe" />
               AI · {serviceStatus.model || 'gemini-3.5-flash-lite'}
             </span>
@@ -180,7 +180,7 @@ export function HelpView({
           {serviceStatus.mode === 'fallback' && (
             <span
               title={serviceStatus.reason || 'Offline knowledge base fallback'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-dark-card border border-warn/40 font-mono text-[11px] uppercase tracking-wider text-warn"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-sm bg-dark-card border border-warn/40 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-warn"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-warn" />
               OFFLINE KB FALLBACK
@@ -189,7 +189,7 @@ export function HelpView({
           <button
             type="button"
             onClick={onClearHistory}
-            className="min-h-10 px-4 rounded-sm bg-dark-card border border-dark-outline font-mono text-mono-sm text-dark-muted hover:border-primary hover:text-primary w-fit"
+            className="h-9 md:h-11 px-3 md:px-5 rounded-sm bg-dark-card border border-dark-outline font-mono text-[10.5px] md:text-[11.5px] text-dark-muted hover:border-primary hover:text-primary w-fit"
           >
             {t('help.clearBtn')}
           </button>
@@ -198,9 +198,9 @@ export function HelpView({
 
       {/* Main Chat Container */}
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline">
-        <section className="lg:col-span-8 flex flex-col min-h-[500px] bg-dark-surface">
+        <section className="lg:col-span-8 flex flex-col h-[calc(100dvh-168px)] min-h-[420px] lg:h-auto lg:min-h-[500px] bg-dark-surface">
           {/* Messages */}
-          <div className="flex-1 p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto max-h-[520px]">
+          <div className="min-h-0 flex-1 p-3.5 sm:p-gutter-lg flex flex-col gap-3 sm:gap-gutter-md overflow-y-auto lg:max-h-[520px]">
             {messages.map((m) => (
               <div
                 key={m.id}
@@ -209,7 +209,7 @@ export function HelpView({
                 }`}
               >
                 <div
-                  className={`p-gutter-md rounded-sm border font-body text-body-md ${
+                  className={`p-3 sm:p-4 md:p-5 rounded-sm border font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] ${
                     m.isEmergencyRedirect || m.isSecretWarning
                       ? 'bg-danger-surface border-danger text-on-danger-surface'
                       : m.role === 'user'
@@ -298,15 +298,15 @@ export function HelpView({
               e.preventDefault();
               sendQuestion(input);
             }}
-            className="p-gutter-md bg-dark-card border-t border-dark-outline flex flex-col gap-2"
+            className="shrink-0 p-3 sm:p-4 md:p-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-dark-card border-t border-dark-outline flex flex-col gap-2"
           >
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex lg:flex-wrap gap-1.5 overflow-x-auto scrollbar-none pb-0.5 -mx-1 px-1">
               {promptChips.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={() => sendQuestion(chip)}
-                  className="px-3 py-1 rounded-full bg-dark-elevated border border-dark-outline font-label text-label-sm text-dark-on-elevated hover:border-primary hover:text-primary transition-colors"
+                  className="shrink-0 lg:shrink px-3 py-1.5 rounded-full bg-dark-elevated border border-dark-outline font-label text-label-sm text-dark-on-elevated hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
                 >
                   {chip}
                 </button>
@@ -319,13 +319,13 @@ export function HelpView({
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t('help.placeholder')}
                 aria-label="Ask Help Assistant"
-                className="flex-1 min-h-11 px-4 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md focus:border-primary focus:outline-none"
+                className="flex-1 min-w-0 min-h-11 px-3.5 sm:px-4 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-base md:text-body-md focus:border-primary focus:outline-none"
               />
               <VoiceInputControl voice={voice} />
               <button
                 type="submit"
                 disabled={loading}
-                className="min-h-11 px-5 rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-lime-soft whitespace-nowrap"
+                className="min-h-11 px-4 md:px-6 rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-lime-soft whitespace-nowrap shrink-0"
               >
                 {t('help.send')}
               </button>
@@ -335,7 +335,7 @@ export function HelpView({
         </section>
 
         {/* Side Guardrails Info */}
-        <aside className="lg:col-span-4 p-gutter-lg bg-dark-card flex flex-col gap-gutter-md">
+        <aside className="lg:col-span-4 p-4 sm:p-gutter-lg bg-dark-card flex flex-col gap-gutter-md">
           <div className="p-gutter-md rounded-sm bg-danger-surface border border-danger text-on-danger-surface flex flex-col gap-2">
             <span className="font-mono text-mono-sm uppercase">Hard Guardrail · 1930</span>
             <p className="font-body text-body-md">

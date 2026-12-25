@@ -1,13 +1,20 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * JagrikONE — Dual-Mode Supabase Client
+ * JagrikONE — Dual-Mode Supabase Client (Free-Tier Hardened)
  *
  * Reads Vite public env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
  * NEVER accepts or references a `service_role` key on the frontend.
- * When env vars are absent or blank, `supabase` is `null` and the app runs
- * seamlessly in Local Demo Mode (`localStorage`) without ever crashing.
+ *
+ * Free-Tier protections:
+ * - Hard 8s abort timeout on every HTTP request via custom fetch wrapper
+ * - Automatic runtime fallback to Local Demo Mode if the project is paused
+ *   (HTTP 503/504, DNS/network failure, or timeout) — zero blank screens
+ * - No Realtime WebSocket subscriptions opened
+ * - `1930` Emergency Guide remains 100% static and offline-capable
  */
+
+export const SUPABASE_TIMEOUT_MS = 8000;
 
 const rawUrl = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
 const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
@@ -136,6 +143,151 @@ export function inspectSupabaseConfig(): SupabaseConfigInspection {
   };
 }
 
+// --- Runtime Reachability & Auto-Pause Fallback State ---
+
+type ModeListener = (mode: 'supabase' | 'demo', reason?: string) => void;
+const modeListeners = new Set<ModeListener>();
+let runtimeUnavailable = false;
+let runtimeFallbackReason: string | undefined;
+
+export function isPausedOrNetworkError(err: unknown): boolean {
+  if (!err) return false;
+  const obj = err as { name?: string; status?: number; code?: string; message?: string };
+  const status = typeof obj.status === 'number' ? obj.status : undefined;
+  if (status === 502 || status === 503 || status === 504 || status === 0) return true;
+  const name = String(obj.name || '');
+  if (name === 'AbortError' || name === 'TimeoutError') return true;
+  const msg = String(obj.message || err).toLowerCase();
+  return (
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('network request failed') ||
+    msg.includes('load failed') ||
+    msg.includes('enotfound') ||
+    msg.includes('econnrefused') ||
+    msg.includes('timeout') ||
+    msg.includes('timed out') ||
+    msg.includes('aborted') ||
+    msg.includes('project is paused') ||
+    msg.includes('service unavailable')
+  );
+}
+
+export function markSupabaseUnavailable(reason: string): void {
+  if (!runtimeUnavailable) {
+    runtimeUnavailable = true;
+    runtimeFallbackReason = reason;
+    console.warn(`[supabase] Project unreachable/paused — falling back to Local Demo Mode: ${reason}`);
+    for (const cb of modeListeners) {
+      try {
+        cb('demo', reason);
+      } catch {
+        // ignore listener errors
+      }
+    }
+  }
+}
+
+export function markSupabaseHealthy(): void {
+  if (runtimeUnavailable) {
+    runtimeUnavailable = false;
+    runtimeFallbackReason = undefined;
+    for (const cb of modeListeners) {
+      try {
+        cb('supabase');
+      } catch {
+        // ignore listener errors
+      }
+    }
+  }
+}
+
+export function getEffectiveDataMode(): 'supabase' | 'demo' {
+  if (!client || runtimeUnavailable) return 'demo';
+  return 'supabase';
+}
+
+export function getFallbackReason(): string | undefined {
+  return runtimeFallbackReason;
+}
+
+export function subscribeDataModeChange(listener: ModeListener): () => void {
+  modeListeners.add(listener);
+  return () => {
+    modeListeners.delete(listener);
+  };
+}
+
+/**
+ * Wraps any Supabase promise/thenable with an explicit timeout (`8s` default).
+ * Marks Supabase as temporarily unavailable if the project is paused or times out.
+ */
+export async function withSupabaseTimeout<T>(
+  operation: PromiseLike<T>,
+  ms: number = SUPABASE_TIMEOUT_MS,
+  label = 'supabase-request'
+): Promise<T> {
+  let timerId: number | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timerId = window.setTimeout(() => {
+      reject(new Error(`Request timed out after ${ms}ms (${label})`));
+    }, ms);
+  });
+
+  try {
+    const result = await Promise.race([Promise.resolve(operation), timeoutPromise]);
+    return result;
+  } catch (err) {
+    if (isPausedOrNetworkError(err)) {
+      markSupabaseUnavailable(String((err as Error)?.message || err));
+    }
+    throw err;
+  } finally {
+    if (timerId !== undefined) window.clearTimeout(timerId);
+  }
+}
+
+/**
+ * Custom fetch wrapper enforcing an 8s abort timeout on every Supabase REST/Auth/Storage call
+ * and automatically triggering Local Demo Mode fallback on 502/503/504 or network failures.
+ */
+const supabaseFetchWithTimeout: typeof fetch = async (input, init) => {
+  const controller = new AbortController();
+  const externalSignal = init?.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  const timerId = window.setTimeout(() => {
+    controller.abort();
+  }, SUPABASE_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(input, { ...init, signal: controller.signal });
+    if (response.status === 502 || response.status === 503 || response.status === 504) {
+      markSupabaseUnavailable(`HTTP ${response.status} (project may be paused)`);
+    } else if (response.ok) {
+      markSupabaseHealthy();
+    }
+    return response;
+  } catch (err) {
+    if (isPausedOrNetworkError(err)) {
+      markSupabaseUnavailable(String((err as Error)?.message || 'Network unavailable'));
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timerId);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+};
+
 const configCheck = inspectSupabaseConfig();
 if (configCheck.keyFormat === 'secret-rejected') {
   console.warn('[supabase]', configCheck.error);
@@ -151,6 +303,9 @@ if (isSupabaseConfigured) {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+      },
+      global: {
+        fetch: supabaseFetchWithTimeout,
       },
     });
   } catch (err) {

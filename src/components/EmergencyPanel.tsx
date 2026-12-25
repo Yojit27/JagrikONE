@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 
 interface EmergencyPanelProps {
   open: boolean;
+  affectedBank?: string;
   onClose: () => void;
   onPrepareCase: () => void;
 }
@@ -13,7 +14,7 @@ const STEP_COUNT = 5;
  * 100% Static, Zero-AI, Zero-Network Full-Viewport Emergency 1930 Panel.
  * Always works instantly even if offline or AI services are unavailable.
  */
-export function EmergencyPanel({ open, onClose, onPrepareCase }: EmergencyPanelProps) {
+export function EmergencyPanel({ open, affectedBank, onClose, onPrepareCase }: EmergencyPanelProps) {
   const { t } = useLanguage();
   const [checked, setChecked] = useState<boolean[]>(() =>
     Array.from({ length: STEP_COUNT }, () => false)
@@ -62,7 +63,7 @@ export function EmergencyPanel({ open, onClose, onPrepareCase }: EmergencyPanelP
       className="backdrop-enter fixed inset-0 z-[100] w-screen h-dvh overflow-y-auto overflow-x-clip bg-danger-surface text-on-danger-surface flex flex-col"
     >
       {/* Sticky Full-Width Top Bar */}
-      <header className="sticky top-0 z-10 w-full bg-danger-surface border-b border-danger/60 px-5 sm:px-8 lg:px-10 py-4 flex items-center justify-between gap-4 shrink-0">
+      <header className="sticky top-0 z-10 w-full bg-danger-surface border-b border-danger/60 px-4 sm:px-8 lg:px-10 py-3 sm:py-4 flex items-center justify-between gap-3 sm:gap-4 shrink-0">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <span className="px-2.5 py-1 rounded-sm bg-danger text-on-danger font-mono text-mono-sm uppercase tracking-wider shrink-0">
             {t('hero.criticalBadge')}
@@ -96,7 +97,7 @@ export function EmergencyPanel({ open, onClose, onPrepareCase }: EmergencyPanelP
       {/* Full-Width Architectural Body */}
       <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-danger/40 min-w-0">
         {/* Left Action Column */}
-        <section className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 bg-dark-surface/20 min-w-0">
+        <section className="lg:col-span-5 p-4 sm:p-8 lg:p-10 flex flex-col justify-between gap-5 sm:gap-6 bg-dark-surface/20 min-w-0">
           <div className="flex flex-col gap-5">
             <span className="inline-flex items-center gap-2 w-fit px-3 py-1 rounded-sm bg-dark-surface/45 border border-danger/50 font-mono text-mono-sm text-on-danger-surface/90 uppercase">
               <span className="w-2 h-2 rounded-full bg-danger shrink-0" aria-hidden="true" />
@@ -176,7 +177,7 @@ export function EmergencyPanel({ open, onClose, onPrepareCase }: EmergencyPanelP
         </section>
 
         {/* Right Golden-Hour Checklist Column */}
-        <section className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col gap-4 min-w-0">
+        <section className="lg:col-span-7 p-4 sm:p-8 lg:p-10 flex flex-col gap-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-danger/35">
             <h3 className="font-headline text-title-lg sm:text-headline-md text-on-danger-surface">
               {t('emg.checklistTitle')}
@@ -188,6 +189,17 @@ export function EmergencyPanel({ open, onClose, onPrepareCase }: EmergencyPanelP
               {doneCount} / {steps.length} {t('common.done')}
             </span>
           </div>
+
+          {affectedBank && (
+            <div className="p-4 rounded-sm bg-danger text-on-danger flex items-start gap-3">
+              <span className="material-symbols-outlined text-title-lg shrink-0 mt-0.5" aria-hidden="true">
+                account_balance
+              </span>
+              <span className="font-title text-title-md leading-snug">
+                {t('bank.emergencyNote').replace('{bank}', affectedBank)}
+              </span>
+            </div>
+          )}
 
           <ol className="flex-1 flex flex-col justify-between gap-3 list-none p-0 m-0">
             {steps.map((step, idx) => (
@@ -228,7 +240,7 @@ export function EmergencyPanel({ open, onClose, onPrepareCase }: EmergencyPanelP
       </div>
 
       {/* Full-Width Bottom Footer Strip */}
-      <footer className="w-full border-t border-danger/40 px-5 sm:px-8 lg:px-10 py-3 font-mono text-xs text-on-danger-surface/80 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-dark-surface/25">
+      <footer className="w-full border-t border-danger/40 px-4 sm:px-8 lg:px-10 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] font-mono text-xs text-on-danger-surface/80 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-dark-surface/25">
         <span>{t('emg.offlineBadge')}</span>
         <span>{t('emg.note')}</span>
       </footer>

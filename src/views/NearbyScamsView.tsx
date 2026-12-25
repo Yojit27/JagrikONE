@@ -29,6 +29,7 @@ interface NearbyScamsViewProps {
   onOpenEmergency: () => void;
   onReportSimilar: (cat: ScamCategory, method: ContactMethod) => void;
   onOpenThreatMap: () => void;
+  onRefresh?: () => Promise<void> | void;
 }
 
 const RADIUS_METERS = 500;
@@ -43,6 +44,7 @@ export function NearbyScamsView({
   onOpenEmergency,
   onReportSimilar,
   onOpenThreatMap,
+  onRefresh,
 }: NearbyScamsViewProps) {
   const { t } = useLanguage();
   const [catFilter, setCatFilter] = useState<string>('ALL');
@@ -52,13 +54,15 @@ export function NearbyScamsView({
   const [disputeTarget, setDisputeTarget] = useState<CommunityReport | null>(null);
   const [disputeReason, setDisputeReason] = useState('');
   const [disputeContact, setDisputeContact] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [whyOpen, setWhyOpen] = useState<boolean>(() => {
     try {
       const saved = window.localStorage.getItem('jagrikone_why_near_me_open');
-      return saved === null ? true : saved === 'true';
+      if (saved !== null) return saved === 'true';
+      return typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
     } catch {
-      return true;
+      return false;
     }
   });
 
@@ -148,15 +152,15 @@ export function NearbyScamsView({
       {/* Compact Collapsible "Why Near Me?" Strip */}
       <section
         aria-label={t('nearby.whyTitle')}
-        className="w-full bg-dark-card border border-dark-outline px-5 sm:px-8 py-4 flex flex-col gap-2.5"
+        className="w-full bg-dark-card border border-dark-outline px-3.5 sm:px-8 py-2.5 sm:py-4 flex flex-col gap-2"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
-            <span className="font-mono text-mono-sm text-primary uppercase shrink-0">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 min-w-0">
+            <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase shrink-0">
               {t('nearby.whyTitle')}
             </span>
             {whyOpen && (
-              <p className="font-body text-body-md text-dark-on-card min-w-0">
+              <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.4] md:leading-[1.55] text-dark-on-card min-w-0">
                 {t('nearby.whySummary')}
               </p>
             )}
@@ -165,17 +169,17 @@ export function NearbyScamsView({
             type="button"
             onClick={toggleWhy}
             aria-expanded={whyOpen}
-            className="inline-flex items-center gap-1 font-mono text-mono-sm text-primary hover:underline shrink-0 whitespace-nowrap"
+            className="inline-flex items-center gap-1 font-mono text-[10px] md:text-[11.5px] text-primary hover:underline shrink-0 whitespace-nowrap"
           >
             <span>{whyOpen ? t('nearby.whyHide') : t('nearby.whyTitle')}</span>
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            <span className="material-symbols-outlined text-[16px] sm:text-title-md" aria-hidden="true">
               {whyOpen ? 'expand_less' : 'expand_more'}
             </span>
           </button>
         </div>
 
         {whyOpen && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 pt-1">
             {[
               [t('nearby.why1Title'), t('nearby.why1Body'), 'warning'],
               [t('nearby.why2Title'), t('nearby.why2Body'), 'inventory_2'],
@@ -183,15 +187,15 @@ export function NearbyScamsView({
             ].map(([title, body, icon]) => (
               <div
                 key={title}
-                className="flex items-start gap-2.5 px-3 py-2 rounded-sm bg-dark-surface border border-dark-outline min-w-0"
+                className="flex items-start gap-2 px-2.5 py-2 sm:px-3 rounded-sm bg-dark-surface border border-dark-outline min-w-0"
               >
                 <span
-                  className="material-symbols-outlined text-title-md text-primary shrink-0 mt-0.5"
+                  className="material-symbols-outlined text-[16px] sm:text-title-md text-primary shrink-0 mt-0.5"
                   aria-hidden="true"
                 >
                   {icon}
                 </span>
-                <p className="font-label text-label-sm text-dark-muted leading-snug min-w-0">
+                <p className="font-label text-[11px] sm:text-label-sm text-dark-muted leading-[1.35] min-w-0">
                   <strong className="text-dark-on-surface font-semibold">{title}</strong> — {body}
                 </p>
               </div>
@@ -201,24 +205,24 @@ export function NearbyScamsView({
       </section>
 
       {/* Header */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm">
+      <section className="px-3.5 py-3 sm:p-6 md:p-8 lg:p-10 flex flex-col gap-2 sm:gap-3 md:gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-mono-sm text-primary uppercase">
+          <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
             {t('nearby.eyebrow')}
           </span>
-          <span className="font-mono text-mono-sm text-dark-muted">
+          <span className="font-mono text-[10px] md:text-[11.5px] text-dark-muted">
             Showing approximate area clusters (no exact addresses).
           </span>
         </div>
-        <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-dark-on-surface">
+        <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-surface">
           {t('nearby.title')}
         </h1>
-        <p className="font-body text-body-md text-dark-muted max-w-3xl">
+        <p className="font-body text-[12px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.4] md:leading-[1.55] text-dark-muted max-w-3xl line-clamp-2 sm:line-clamp-none">
           Every report appears <strong className="text-dark-on-surface">immediately from report #1</strong> as Anonymous Citizen inside a <strong className="text-primary">24-hour accumulation bundle</strong>. Matching reports merge into the active window before routing to the matched authority (Chakshu, NCRP, TRAI, RBI, SEBI, or Sanchar Saathi). Victims who already lost money are always prompted to dial 1930 immediately.
         </p>
 
         {/* Synced Architectural Scope Pill Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 md:gap-4 pt-gutter-xs">
           <div
             role="group"
             aria-label="Nearby scams radius scope"
@@ -227,7 +231,7 @@ export function NearbyScamsView({
             <button
               type="button"
               onClick={() => onScopeChange('500m')}
-              className={`px-4 py-1.5 rounded-full font-label text-label-md transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${
+              className={`px-3 md:px-5 py-1 sm:py-1.5 rounded-full font-label text-[12px] sm:text-label-md transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 ${
                 scope === '500m'
                   ? 'bg-primary text-on-primary border border-primary font-semibold'
                   : 'bg-transparent text-dark-muted hover:text-dark-on-surface border border-transparent'
@@ -235,7 +239,7 @@ export function NearbyScamsView({
             >
               <span>{t('nearby.within500')}</span>
               <span
-                className={`font-mono text-mono-sm px-1.5 py-0.5 rounded-full tabular-nums ${
+                className={`font-mono text-[10px] md:text-[11.5px] px-1.5 py-0.5 rounded-full tabular-nums ${
                   scope === '500m'
                     ? 'bg-dark-surface/20 text-on-primary'
                     : 'bg-dark-elevated text-primary'
@@ -247,7 +251,7 @@ export function NearbyScamsView({
             <button
               type="button"
               onClick={() => onScopeChange('all')}
-              className={`px-4 py-1.5 rounded-full font-label text-label-md transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${
+              className={`px-3 md:px-5 py-1 sm:py-1.5 rounded-full font-label text-[12px] sm:text-label-md transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 ${
                 scope === 'all'
                   ? 'bg-primary text-on-primary border border-primary font-semibold'
                   : 'bg-transparent text-dark-muted hover:text-dark-on-surface border border-transparent'
@@ -255,7 +259,7 @@ export function NearbyScamsView({
             >
               <span>{t('nearby.allCases')}</span>
               <span
-                className={`font-mono text-mono-sm px-1.5 py-0.5 rounded-full tabular-nums ${
+                className={`font-mono text-[10px] md:text-[11.5px] px-1.5 py-0.5 rounded-full tabular-nums ${
                   scope === 'all'
                     ? 'bg-dark-surface/20 text-on-primary'
                     : 'bg-dark-elevated text-dark-on-elevated'
@@ -266,26 +270,53 @@ export function NearbyScamsView({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenThreatMap}
-            className="group inline-flex items-center gap-1.5 font-mono text-mono-sm text-primary hover:underline"
-          >
-            <span>{t('nearby.openOnMap')} ({scope === '500m' ? '500m' : t('common.all')})</span>
-            <span className="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">
-              map
-            </span>
-          </button>
+          <div className="flex items-center gap-3">
+            {onRefresh && (
+              <button
+                type="button"
+                disabled={refreshing}
+                onClick={async () => {
+                  setRefreshing(true);
+                  try {
+                    await onRefresh();
+                    setNowMs(Date.now());
+                  } finally {
+                    setRefreshing(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark-card border border-dark-outline text-dark-on-card hover:border-primary hover:text-primary font-mono text-[11px] transition-colors disabled:opacity-60 whitespace-nowrap"
+                aria-label="Refresh reports"
+              >
+                <span
+                  className={`material-symbols-outlined text-[15px] ${refreshing ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                >
+                  refresh
+                </span>
+                <span>Refresh</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onOpenThreatMap}
+              className="group inline-flex items-center gap-1.5 font-mono text-mono-sm text-primary hover:underline"
+            >
+              <span>{t('nearby.openOnMap')} ({scope === '500m' ? '500m' : t('common.all')})</span>
+              <span className="material-symbols-outlined text-title-md cta-arrow" aria-hidden="true">
+                map
+              </span>
+            </button>
+          </div>
         </div>
       </section>
 
       {/* Filters */}
-      <section className="p-gutter-md lg:p-gutter-lg bg-dark-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+      <section className="p-3 sm:p-gutter-md lg:p-gutter-lg bg-dark-card grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-gutter-sm">
         <select
           aria-label="Filter by scam type"
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
-          className="min-h-10 px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md"
+          className="min-h-9 sm:min-h-10 px-2.5 sm:px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-[12px] sm:text-base md:text-body-md"
         >
           <option value="ALL">{t('nearby.allTypes')}</option>
           <option value="Fake electricity-bill SMS">Fake electricity-bill SMS</option>
@@ -301,7 +332,7 @@ export function NearbyScamsView({
           aria-label="Filter by contact method"
           value={methodFilter}
           onChange={(e) => setMethodFilter(e.target.value)}
-          className="min-h-10 px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md"
+          className="min-h-9 sm:min-h-10 px-2.5 sm:px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-[12px] sm:text-base md:text-body-md"
         >
           <option value="ALL">{t('nearby.allMethods')}</option>
           <option value="SMS">SMS</option>
@@ -314,7 +345,7 @@ export function NearbyScamsView({
           aria-label="Filter by verification level"
           value={verifyFilter}
           onChange={(e) => setVerifyFilter(e.target.value)}
-          className="min-h-10 px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md"
+          className="min-h-9 sm:min-h-10 px-2.5 sm:px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-[12px] sm:text-base md:text-body-md"
         >
           <option value="ALL">{t('nearby.allStatuses')}</option>
           <option value="Accumulating 24h bundle">Accumulating 24h bundle</option>
@@ -328,12 +359,12 @@ export function NearbyScamsView({
           onChange={(e) => setAreaQuery(e.target.value)}
           placeholder={t('nearby.searchArea')}
           aria-label={t('nearby.searchArea')}
-          className="min-h-10 px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md focus:border-primary focus:outline-none"
+          className="min-h-9 sm:min-h-10 px-2.5 sm:px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-[12px] sm:text-base md:text-body-md focus:border-primary focus:outline-none"
         />
       </section>
 
       {/* Cards */}
-      <section className="p-gutter-lg lg:p-gutter-xl grid grid-cols-1 md:grid-cols-2 gap-gutter-md bg-dark-surface">
+      <section className="p-3 sm:p-gutter-lg lg:p-gutter-xl grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-gutter-md bg-dark-surface">
         {filtered.length === 0 ? (
           <div className="md:col-span-2 p-gutter-xl rounded-sm bg-dark-card border border-dark-outline flex flex-col items-center gap-gutter-md text-center">
             <p className="font-headline text-headline-md text-dark-on-card">
@@ -362,20 +393,20 @@ export function NearbyScamsView({
             return (
               <article
                 key={rep.id}
-                className="p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col justify-between gap-gutter-md"
+                className="p-3 sm:p-4 md:p-5 lg:p-6 rounded-sm bg-dark-card border border-dark-outline flex flex-col justify-between gap-2.5 sm:gap-3 md:gap-4 lg:gap-5"
               >
-                <div className="flex flex-col gap-gutter-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-col gap-1.5 sm:gap-gutter-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
                     {ds === 'dispatched' ? (
-                      <span className="px-2.5 py-0.5 rounded-sm font-mono text-mono-sm bg-safe text-on-safe uppercase">
+                      <span className="px-2 py-0.5 sm:px-2.5 rounded-sm font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] bg-safe text-on-safe uppercase">
                         {t('home.sentTo')} {authLabel}
                       </span>
                     ) : (
-                      <span className="px-2.5 py-0.5 rounded-sm font-mono text-mono-sm bg-primary/15 border border-primary/50 text-primary tabular-nums uppercase">
+                      <span className="px-2 py-0.5 sm:px-2.5 rounded-sm font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] bg-primary/15 border border-primary/50 text-primary tabular-nums uppercase">
                         {t('home.accumulating')} · {countdown}
                       </span>
                     )}
-                    <span className="font-mono text-mono-sm text-primary tabular-nums">
+                    <span className="font-mono text-[10px] md:text-[11.5px] text-primary tabular-nums">
                       {accCount} {accCount === 1 ? 'report' : 'reports'} bundled → {authLabel}
                     </span>
                   </div>
@@ -390,11 +421,11 @@ export function NearbyScamsView({
                     />
                   </div>
 
-                  <h2 className="font-headline text-headline-md text-dark-on-card">
+                  <h2 className="font-headline text-[15px] sm:text-[18px] md:text-[22px] lg:text-[26px] leading-[1.25] font-semibold text-dark-on-card">
                     {rep.scamType}
                   </h2>
 
-                  <div className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-mono-sm text-dark-muted">
+                  <div className="flex flex-wrap gap-x-2.5 sm:gap-x-3 gap-y-0.5 sm:gap-y-1 font-mono text-[10px] md:text-[11.5px] text-dark-muted">
                     <span>{rep.contactMethod}</span>
                     <span>·</span>
                     <span>
@@ -420,13 +451,13 @@ export function NearbyScamsView({
                     )}
                   </div>
 
-                  <p className="font-body text-body-md text-dark-on-card/90">
+                  <p className="font-body text-[12px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.4] md:leading-[1.55] text-dark-on-card/90 line-clamp-2 sm:line-clamp-none">
                     <span className="text-dark-muted">{t('home.whatWasAsked')}: </span>
                     <AutoTranslate text={rep.whatWasAsked} showToggle />
                   </p>
 
                   {/* Neutral 24h Dispatch / Identifier Info (no 3+ gate) */}
-                  <div className="p-gutter-sm rounded-sm bg-dark-surface border border-dark-outline flex flex-col gap-0.5">
+                  <div className="hidden sm:flex p-gutter-sm rounded-sm bg-dark-surface border border-dark-outline flex-col gap-0.5">
                     {ds === 'dispatched' ? (
                       <span className="font-mono text-mono-sm text-safe">
                         24h window closed · {accCount} accumulated {accCount === 1 ? 'report' : 'reports'} routed to {authLabel}
@@ -445,12 +476,12 @@ export function NearbyScamsView({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-gutter-xs border-t border-dark-outline">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-2 sm:pt-gutter-xs border-t border-dark-outline">
                   <button
                     type="button"
                     onClick={() => onCorroborate(rep.id)}
                     disabled={rep.userSupported}
-                    className={`min-h-10 px-3 py-1.5 rounded-sm font-label text-label-sm border transition-colors ${
+                    className={`min-h-8 sm:min-h-10 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm font-label text-[11px] sm:text-label-sm border transition-colors ${
                       rep.userSupported
                         ? 'bg-safe-surface border-safe text-on-safe-surface cursor-default'
                         : 'bg-primary text-on-primary border-primary hover:bg-lime-soft'
@@ -463,7 +494,7 @@ export function NearbyScamsView({
                     href="https://sancharsaathi.gov.in/sfc/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-10 px-3 py-1.5 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-label-sm inline-flex items-center hover:border-primary"
+                    className="min-h-8 sm:min-h-10 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-[11px] sm:text-label-sm inline-flex items-center hover:border-primary"
                   >
                     {t('home.reportOnChakshu')}
                   </a>
@@ -472,7 +503,7 @@ export function NearbyScamsView({
                     <button
                       type="button"
                       onClick={onOpenEmergency}
-                      className="min-h-10 px-3 py-1.5 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-label-sm"
+                      className="min-h-8 sm:min-h-10 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-[11px] sm:text-label-sm"
                     >
                       {t('home.call1930')}
                     </button>
@@ -481,7 +512,7 @@ export function NearbyScamsView({
                   <button
                     type="button"
                     onClick={() => onReportSimilar(rep.scamType, rep.contactMethod)}
-                    className="min-h-10 px-3 py-1.5 rounded-sm bg-dark-surface border border-dark-outline text-dark-muted font-label text-label-sm hover:text-primary"
+                    className="min-h-8 sm:min-h-10 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm bg-dark-surface border border-dark-outline text-dark-muted font-label text-[11px] sm:text-label-sm hover:text-primary"
                   >
                     {t('nearby.prepareReport')}
                   </button>
@@ -489,7 +520,7 @@ export function NearbyScamsView({
                   <button
                     type="button"
                     onClick={() => setDisputeTarget(rep)}
-                    className="ml-auto font-mono text-mono-sm text-dark-muted hover:text-primary underline"
+                    className="ml-auto font-mono text-[10px] sm:text-mono-sm text-dark-muted hover:text-primary underline"
                   >
                     {t('home.disputeTakedown')}
                   </button>

@@ -12,7 +12,7 @@ interface CasesViewProps {
   onAddEvidence: (caseId: string, item: EvidenceItem) => void;
   onDeleteEvidence: (caseId: string, evidenceId: string) => void;
   onToggleEvidenceBlur?: (caseId: string, evidenceId: string) => void;
-  onOpenEmergency: () => void;
+  onOpenEmergency: (affectedBank?: string) => void;
   onNewReport: () => void;
   onAwardFollowUp: () => void;
   showToast: (msg: string) => void;
@@ -95,6 +95,10 @@ export function CasesView({
     return map[status] ? t(map[status]) : status;
   };
   const [selectedId, setSelectedId] = useState<string>(cases[0]?.id || '');
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
+  const [mobileCaseTab, setMobileCaseTab] = useState<'timeline' | 'ladder' | 'evidence' | 'guides'>(
+    'timeline'
+  );
   const [focusedStageNum, setFocusedStageNum] = useState<number>(1);
   const [summaryLang, setSummaryLang] = useState<'english' | 'original'>('english');
   const stageCardRefs = useRef<Record<number, HTMLDivElement | null>>({});
@@ -202,15 +206,15 @@ export function CasesView({
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline">
       {/* Header */}
-      <section className="p-gutter-lg lg:p-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
-        <div className="flex flex-col gap-gutter-xs max-w-2xl">
-          <span className="font-mono text-mono-sm text-primary uppercase">
+      <section className="px-3.5 py-3 sm:p-6 md:p-8 lg:p-10 flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-3 md:gap-4 lg:gap-5">
+        <div className="flex flex-col gap-1 sm:gap-gutter-xs max-w-2xl">
+          <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
             {t('cases.eyebrow')}
           </span>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-dark-on-surface">
+          <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-surface">
             {t('cases.title')}
           </h1>
-          <p className="font-body text-body-md text-dark-muted">
+          <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted">
             Neutral statuses never assume authority bad faith. Platform milestones are guidance—<strong className="text-dark-on-surface">not statutory legal deadlines</strong>.
           </p>
         </div>
@@ -219,9 +223,9 @@ export function CasesView({
           <button
             type="button"
             onClick={() => window.print()}
-            className="no-print inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-label text-label-md hover:border-primary"
+            className="no-print inline-flex items-center gap-1.5 h-9 md:h-11 px-3 md:px-5 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card font-label text-[12.5px] md:text-[14px] font-semibold hover:border-primary"
           >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            <span className="material-symbols-outlined text-[16px] sm:text-title-md" aria-hidden="true">
               print
             </span>
             <span>{t('cases.printBtn')}</span>
@@ -229,9 +233,9 @@ export function CasesView({
           <button
             type="button"
             onClick={onNewReport}
-            className="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-lime-soft"
+            className="inline-flex items-center gap-1.5 h-9 md:h-11 px-3 md:px-5 rounded-sm bg-primary text-on-primary font-label text-[12.5px] md:text-[14px] font-semibold hover:bg-lime-soft"
           >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            <span className="material-symbols-outlined text-[16px] sm:text-title-md" aria-hidden="true">
               add
             </span>
             <span>{t('cases.newReport')}</span>
@@ -240,9 +244,13 @@ export function CasesView({
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline">
-        {/* Case List Sidebar */}
-        <aside className="lg:col-span-4 bg-dark-card divide-y divide-dark-outline">
-          <div className="p-gutter-md font-mono text-mono-sm text-dark-muted uppercase">
+        {/* Case List Sidebar (compact rows on < lg; hidden while inspecting detail on < lg) */}
+        <aside
+          className={`${
+            mobileShowDetail ? 'hidden lg:block' : 'block'
+          } lg:col-span-4 bg-dark-card divide-y divide-dark-outline`}
+        >
+          <div className="px-3 py-2 sm:p-gutter-md font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-dark-muted uppercase">
             {t('cases.yourCases')} ({cases.length})
           </div>
           {cases.map((c) => {
@@ -251,31 +259,50 @@ export function CasesView({
               <button
                 key={c.id}
                 type="button"
-                onClick={() => setSelectedId(c.id)}
-                className={`w-full p-gutter-lg text-left flex flex-col gap-2 transition-colors ${
-                  selected ? 'bg-dark-elevated' : 'hover:bg-dark-elevated/50'
+                onClick={() => {
+                  setSelectedId(c.id);
+                  setMobileShowDetail(true);
+                  setMobileCaseTab('timeline');
+                }}
+                className={`w-full px-3 py-2.5 lg:p-5 text-left flex flex-col gap-1 lg:gap-2 transition-colors ${
+                  selected ? 'lg:bg-dark-elevated hover:bg-dark-elevated/60' : 'hover:bg-dark-elevated/50'
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded-sm font-mono text-mono-sm ${
-                      c.severity === 'CRITICAL'
-                        ? 'bg-danger text-on-danger'
-                        : c.severity === 'HIGH'
-                        ? 'bg-warn text-on-primary'
-                        : c.severity === 'MEDIUM'
-                        ? 'bg-primary text-on-primary'
-                        : 'bg-safe text-on-safe'
-                    }`}
-                  >
-                    {c.severity}
-                  </span>
-                  <span className="font-mono text-mono-sm text-primary tabular-nums">
-                    Day {computeElapsedDays(c)}
-                  </span>
+                <div className="flex items-center justify-between gap-2 w-full">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span
+                      className={`px-1.5 py-0.5 rounded-sm font-mono text-[9.5px] md:text-[11px] tracking-[0.04em] shrink-0 ${
+                        c.severity === 'CRITICAL'
+                          ? 'bg-danger text-on-danger'
+                          : c.severity === 'HIGH'
+                          ? 'bg-warn text-on-primary'
+                          : c.severity === 'MEDIUM'
+                          ? 'bg-primary text-on-primary'
+                          : 'bg-safe text-on-safe'
+                      }`}
+                    >
+                      {c.severity}
+                    </span>
+                    <span className="lg:hidden font-title text-[13px] leading-snug font-semibold text-dark-on-card truncate">
+                      {c.title}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="font-mono text-[10px] md:text-[11.5px] text-primary tabular-nums">
+                      Day {computeElapsedDays(c)}
+                    </span>
+                    <span
+                      className="lg:hidden material-symbols-outlined text-[16px] text-dark-muted"
+                      aria-hidden="true"
+                    >
+                      chevron_right
+                    </span>
+                  </div>
                 </div>
-                <span className="font-title text-title-md text-dark-on-card">{c.title}</span>
-                <span className="font-label text-label-sm text-dark-muted">
+                <span className="hidden lg:block font-title text-[16px] leading-[1.3] font-semibold text-dark-on-card">
+                  {c.title}
+                </span>
+                <span className="font-label text-[11px] lg:text-[12.5px] leading-[1.35] text-dark-muted truncate">
                   {statusLabel(c.status)}
                 </span>
               </button>
@@ -285,27 +312,48 @@ export function CasesView({
 
         {/* Active Case Detail */}
         {activeCase && (
-          <section className="lg:col-span-8 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg bg-dark-surface">
+          <section
+            className={`${
+              mobileShowDetail ? 'flex' : 'hidden lg:flex'
+            } lg:col-span-8 p-3 sm:p-4 md:p-5 lg:p-6 lg:p-gutter-xl flex-col gap-3 sm:gap-gutter-lg bg-dark-surface`}
+          >
+            {/* Mobile-only back bar */}
+            <div className="lg:hidden flex items-center justify-between gap-2 pb-1">
+              <button
+                type="button"
+                onClick={() => setMobileShowDetail(false)}
+                className="inline-flex items-center gap-1 font-mono text-[11px] text-primary hover:underline"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  arrow_back
+                </span>
+                <span>All Cases ({cases.length})</span>
+              </button>
+              <span className="font-mono text-[10px] text-dark-muted tabular-nums">
+                Day {computeElapsedDays(activeCase)}
+              </span>
+            </div>
+
             {/* Case Header Card */}
-            <div className="p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-gutter-sm">
+            <div className="p-3 sm:p-4 md:p-5 lg:p-6 rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-2 sm:gap-3 md:gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-full bg-dark-elevated border border-primary/40 font-mono text-mono-sm text-primary">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-dark-elevated border border-primary/40 font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary">
                     {statusLabel(activeCase.status)}
                   </span>
                   {activeCase.isIllustrativeDemo && (
-                    <span className="font-mono text-mono-sm text-warn uppercase">
+                    <span className="font-mono text-[10px] md:text-[11.5px] text-warn uppercase">
                       Illustrative demo case
                     </span>
                   )}
                 </div>
-                <span className="font-mono text-mono-sm text-dark-muted tabular-nums">
+                <span className="font-mono text-[10px] md:text-[11.5px] text-dark-muted tabular-nums">
                   Elapsed: Day {computeElapsedDays(activeCase)} since filing
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-headline text-headline-md text-dark-on-card">
+                <h2 className="font-headline text-[15px] sm:text-[18px] md:text-[22px] lg:text-[26px] leading-[1.25] font-semibold text-dark-on-card">
                   {activeCase.title}
                 </h2>
                 {activeCase.originalDescription && (
@@ -321,27 +369,73 @@ export function CasesView({
                   />
                 )}
               </div>
-              <p className="font-body text-body-md text-dark-muted whitespace-pre-wrap">
+              <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted whitespace-pre-wrap">
                 {summaryLang === 'original' && activeCase.originalDescription
                   ? activeCase.originalDescription
                   : activeCase.summary}
               </p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-mono-sm text-dark-muted pt-1">
+              <div className="flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1 font-mono text-[10px] md:text-[11.5px] text-dark-muted pt-1">
                 <span>Route: {matchedRoute.primaryAuthority}</span>
                 <span>·</span>
                 <span>Ack: {activeCase.acknowledgementNumber || 'Not recorded yet'}</span>
                 <span>·</span>
                 <span>Loss: {activeCase.lossRange}</span>
+                {activeCase.affectedBank && (
+                  <>
+                    <span>·</span>
+                    <span className="text-dark-on-card">
+                      {t('bank.draftLabel')}: {activeCase.affectedBank}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
+            {/* Mobile-only 1-row sub-tab bar inside open Case */}
+            <div
+              role="tablist"
+              aria-label="Case detail sections"
+              className="md:hidden grid grid-cols-4 gap-1 p-1 rounded-full bg-dark-card border border-dark-outline"
+            >
+              {(
+                [
+                  ['timeline', 'Timeline'],
+                  ['ladder', 'Ladder'],
+                  ['evidence', 'Evidence'],
+                  ['guides', 'Guides'],
+                ] as const
+              ).map(([id, label]) => {
+                const active = mobileCaseTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMobileCaseTab(id)}
+                    className={`h-8 px-1 rounded-full font-mono text-[10.5px] font-medium transition-colors truncate ${
+                      active
+                        ? 'bg-primary text-on-primary font-semibold'
+                        : 'text-dark-muted hover:text-dark-on-surface'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Six-Stage Case-Aware Escalation Ladder */}
-            <div className="flex flex-col gap-gutter-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-title text-title-lg text-dark-on-surface">
+            <div
+              className={`${
+                mobileCaseTab === 'ladder' ? 'flex' : 'hidden md:flex'
+              } flex-col gap-2 sm:gap-3 md:gap-4`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                <h3 className="font-title text-[15px] sm:text-title-lg font-semibold text-dark-on-surface">
                   {t('cases.ladderTitle')}
                 </h3>
-                <span className="font-mono text-mono-sm text-dark-muted">
+                <span className="font-mono text-[10px] md:text-[11.5px] text-dark-muted">
                   Guidance milestones · Not statutory deadlines
                 </span>
               </div>
@@ -391,32 +485,32 @@ export function CasesView({
                         stageCardRefs.current[meta.num] = el;
                       }}
                       onClick={() => setFocusedStageNum(meta.num)}
-                      className={`p-gutter-md rounded-sm bg-dark-card border transition-colors flex flex-col gap-gutter-sm ${
+                      className={`p-3 sm:p-4 md:p-5 rounded-sm bg-dark-card border transition-colors flex flex-col gap-2 sm:gap-3 md:gap-4 ${
                         isFocused
                           ? 'border-primary bg-dark-elevated/35'
                           : 'border-dark-outline hover:border-primary/50'
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex items-start gap-3">
-                          <span className="font-mono text-mono-sm text-primary mt-0.5">
+                        <div className="flex items-start gap-2 sm:gap-3">
+                          <span className="font-mono text-[10px] md:text-[11.5px] text-primary mt-0.5">
                             0{meta.num}
                           </span>
                           <div className="flex flex-col gap-0.5">
-                            <span className="font-title text-title-md text-dark-on-card">
+                            <span className="font-title text-[13.5px] sm:text-[14.5px] md:text-[16px] leading-[1.3] font-semibold text-dark-on-card">
                               {meta.name}
                             </span>
-                            <span className="font-mono text-mono-sm text-dark-muted">
+                            <span className="font-mono text-[10px] md:text-[11.5px] text-dark-muted">
                               {meta.timing}
                             </span>
                           </div>
                         </div>
-                        <span className={`px-2.5 py-0.5 rounded-sm font-mono text-mono-sm uppercase ${statusColor}`}>
+                        <span className={`px-2 py-0.5 rounded-sm font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] uppercase ${statusColor}`}>
                           {st.status}
                         </span>
                       </div>
 
-                      <p className="font-body text-body-md text-dark-muted pl-7">{meta.desc}</p>
+                      <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted pl-5 sm:pl-7">{meta.desc}</p>
 
                       {meta.num === 3 && (
                         <div className="pl-7">
@@ -433,6 +527,42 @@ export function CasesView({
                           </a>
                         </div>
                       )}
+
+                      {/* Private Bank / RBI Integrated Ombudsman Dispute Draft (Stages 1–3) */}
+                      {(meta.num === 1 || meta.num === 2 || meta.num === 3) &&
+                        (activeCase.moneyLost || activeCase.affectedBank) && (() => {
+                          const bankName = activeCase.affectedBank || 'Your Bank / Payment App';
+                          const stageHeading =
+                            meta.num === 1
+                              ? 'Disputed Transaction Freeze Request'
+                              : meta.num === 2
+                              ? 'Follow-up Reminder (No Response)'
+                              : 'Escalation to Principal Nodal Officer / RBI Integrated Ombudsman';
+                          const disputeDraft = `TO: ${meta.num === 3 ? `${bankName} Principal Nodal Officer / RBI Integrated Ombudsman (cms.rbi.org.in)` : `${bankName} Fraud / Dispute Desk`}\nSUBJECT: ${stageHeading} — ${activeCase.category}\nDATE: ${new Date().toISOString().slice(0, 10)}\n${t('bank.draftLabel')}: ${bankName}\nFINANCIAL LOSS RANGE: ${activeCase.lossRange}\nNCRP / ACK REF: ${activeCase.acknowledgementNumber || 'Pending / dial 1930'}\n\nSUMMARY:\n${activeCase.summary}\n\nREQUEST: Please log this unauthorized/scam transaction dispute, preserve transaction logs, and share a written complaint reference number. (Note: Account number, card number, CVV, PIN, and OTP are intentionally omitted here.)`;
+                          return (
+                            <div className="ml-7 p-gutter-md rounded-sm bg-dark-surface border border-dark-outline flex flex-col gap-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-mono text-[11px] text-primary uppercase">
+                                  {t('bank.disputeTitle')} · Stage 0{meta.num}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigator.clipboard?.writeText(disputeDraft).catch(() => {});
+                                    showToast('Bank / RBI dispute draft copied to clipboard.');
+                                  }}
+                                  className="font-mono text-[11px] text-dark-on-card hover:text-primary"
+                                >
+                                  Copy draft
+                                </button>
+                              </div>
+                              <pre className="p-2.5 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-dark-on-surface whitespace-pre-wrap leading-relaxed">
+                                {disputeDraft}
+                              </pre>
+                            </div>
+                          );
+                        })()}
 
                       {/* Stage 4 Approve / Edit / Decline Controls */}
                       {meta.num === 4 && stage4State && (
@@ -522,8 +652,14 @@ export function CasesView({
             </div>
 
             {/* Citizen Controls: Record Response & Resolve */}
-            <div className="no-print p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-gutter-sm">
-              <h3 className="font-title text-title-md text-dark-on-card">
+            <div
+              className={`${
+                mobileCaseTab === 'timeline' || mobileCaseTab === 'guides'
+                  ? 'flex'
+                  : 'hidden md:flex'
+              } no-print p-3 sm:p-4 md:p-5 lg:p-6 rounded-sm bg-dark-card border border-dark-outline flex-col gap-2.5 sm:gap-gutter-sm`}
+            >
+              <h3 className="font-title text-[13.5px] sm:text-[14.5px] md:text-[16px] font-semibold text-dark-on-card">
                 Update case status
               </h3>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -532,12 +668,12 @@ export function CasesView({
                   value={responseText}
                   onChange={(e) => setResponseText(e.target.value)}
                   placeholder="Record an authority response (pauses next escalation stage)..."
-                  className="flex-1 min-h-11 px-3 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md focus:border-primary focus:outline-none"
+                  className="flex-1 py-2 md:py-2.5 px-3 md:h-11 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-[13px] md:text-[14.5px] focus:border-primary focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleRecordResponse}
-                  className="min-h-11 px-4 rounded-sm bg-primary text-on-primary font-label text-label-md whitespace-nowrap"
+                  className="h-9 md:h-11 px-3 md:px-5 rounded-sm bg-primary text-on-primary font-label text-[12.5px] md:text-[14px] font-semibold whitespace-nowrap"
                 >
                   {t('cases.recordResponse')}
                 </button>
@@ -546,14 +682,14 @@ export function CasesView({
                 <button
                   type="button"
                   onClick={handleResolve}
-                  className="min-h-10 px-4 rounded-sm bg-safe text-on-safe font-label text-label-md"
+                  className="h-9 md:h-11 px-3 md:px-5 rounded-sm bg-safe text-on-safe font-label text-[12.5px] md:text-[14px] font-semibold"
                 >
                   {t('cases.markResolved')}
                 </button>
                 <button
                   type="button"
-                  onClick={onOpenEmergency}
-                  className="min-h-10 px-4 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-label-md"
+                  onClick={() => onOpenEmergency(activeCase.affectedBank)}
+                  className="h-9 md:h-11 px-3 md:px-5 rounded-sm bg-danger-surface border border-danger text-on-danger-surface font-label text-[12.5px] md:text-[14px] font-semibold"
                 >
                   Open Golden-Hour 1930 Guide
                 </button>
@@ -561,25 +697,29 @@ export function CasesView({
             </div>
 
             {/* Timeline Log */}
-            <div className="flex flex-col gap-2">
-              <h3 className="font-title text-title-md text-dark-on-surface">
+            <div
+              className={`${
+                mobileCaseTab === 'timeline' ? 'flex' : 'hidden md:flex'
+              } flex-col gap-2`}
+            >
+              <h3 className="font-title text-[13.5px] sm:text-[14.5px] md:text-[16px] font-semibold text-dark-on-surface">
                 Case timeline
               </h3>
               <div className="divide-y divide-dark-outline border border-dark-outline rounded-sm bg-dark-card">
                 {activeCase.events.map((ev) => (
-                  <div key={ev.id} className="p-gutter-md flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                    <div className="flex items-start gap-3">
-                      <span className="font-mono text-mono-sm text-primary w-14 shrink-0">
+                  <div key={ev.id} className="p-3 sm:p-4 md:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-2">
+                    <div className="flex items-start gap-2.5 sm:gap-3">
+                      <span className="font-mono text-[10px] md:text-[11.5px] text-primary w-12 sm:w-14 shrink-0">
                         {ev.dayLabel}
                       </span>
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-title text-title-md text-dark-on-card">
+                        <span className="font-title text-[13.5px] sm:text-[14.5px] md:text-[16px] leading-[1.3] font-semibold text-dark-on-card">
                           {ev.title}
                         </span>
-                        <span className="font-body text-body-md text-dark-muted">{ev.detail}</span>
+                        <span className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted">{ev.detail}</span>
                       </div>
                     </div>
-                    <span className="font-mono text-mono-sm text-dark-muted shrink-0">
+                    <span className="font-mono text-[10px] md:text-[11.5px] text-dark-muted shrink-0">
                       {ev.timestamp}
                     </span>
                   </div>
@@ -588,7 +728,11 @@ export function CasesView({
             </div>
 
             {/* Private Evidence Vault */}
-            <div className="p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-gutter-sm">
+            <div
+              className={`${
+                mobileCaseTab === 'evidence' ? 'flex' : 'hidden md:flex'
+              } p-3 sm:p-4 md:p-5 lg:p-6 rounded-sm bg-dark-card border border-dark-outline flex-col gap-2.5 sm:gap-gutter-sm`}
+            >
               <EvidenceUploader
                 items={activeCase.evidence}
                 maxFiles={5}
@@ -620,11 +764,15 @@ export function CasesView({
             </div>
 
             {/* Post-Scam Recovery Checklist */}
-            <div className="p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-gutter-sm">
-              <h3 className="font-title text-title-md text-dark-on-card">
+            <div
+              className={`${
+                mobileCaseTab === 'guides' ? 'flex' : 'hidden md:flex'
+              } p-3 sm:p-4 md:p-5 lg:p-6 rounded-sm bg-dark-card border border-dark-outline flex-col gap-2 sm:gap-3 md:gap-4`}
+            >
+              <h3 className="font-title text-[13.5px] sm:text-[14.5px] md:text-[16px] font-semibold text-dark-on-card">
                 {t('cases.recoveryTitle')}
               </h3>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 {RECOVERY_CHECKLIST.map((item, idx) => (
                   <button
                     key={item}
@@ -632,12 +780,12 @@ export function CasesView({
                     onClick={() =>
                       setRecoveryChecks((prev) => prev.map((v, i) => (i === idx ? !v : v)))
                     }
-                    className="flex items-center gap-2.5 text-left py-1 text-dark-on-card hover:text-primary transition-colors"
+                    className="flex items-start sm:items-center gap-2 text-left py-1 text-dark-on-card hover:text-primary transition-colors"
                   >
-                    <span className="material-symbols-outlined text-primary text-title-md" aria-hidden="true">
+                    <span className="material-symbols-outlined text-primary text-[18px] sm:text-title-md shrink-0 mt-0.5 sm:mt-0" aria-hidden="true">
                       {recoveryChecks[idx] ? 'check_box' : 'check_box_outline_blank'}
                     </span>
-                    <span className={`font-body text-body-md ${recoveryChecks[idx] ? 'line-through text-dark-muted' : ''}`}>
+                    <span className={`font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.4] md:leading-[1.55] ${recoveryChecks[idx] ? 'line-through text-dark-muted' : ''}`}>
                       {item}
                     </span>
                   </button>

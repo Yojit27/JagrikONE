@@ -163,6 +163,7 @@ export interface CyberCase {
   status: CaseStatus;
   moneyLost: boolean;
   lossRange: string;
+  affectedBank?: string;
   whenHappened: string;
   sharedCredentials: boolean;
   vulnerableAffected: boolean;

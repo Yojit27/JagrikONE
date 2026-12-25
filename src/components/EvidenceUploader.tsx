@@ -2,8 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { EvidenceItem } from '../lib/supabaseSchema';
 import {
   compressImageToThumbnail,
+  DEFAULT_IMAGE_QUALITY,
+  DEFAULT_MAX_IMAGE_WIDTH,
   formatBytes,
   formatEvidenceTimestamp,
+  MAX_EVIDENCE_FILES_PER_CASE,
 } from '../lib/imageUtils';
 import { CameraCaptureModal, type CameraCaptureResult } from './CameraCaptureModal';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -35,7 +38,7 @@ interface EvidenceUploaderProps {
 
 export function EvidenceUploader({
   items,
-  maxFiles = 5,
+  maxFiles = MAX_EVIDENCE_FILES_PER_CASE,
   compact = false,
   defaultBlur = true,
   allowBlurredPublicPreview = false,
@@ -93,10 +96,15 @@ export function EvidenceUploader({
       try {
         const compressed: DraftScreenshot[] = [];
         for (const file of accepted) {
-          const result = await compressImageToThumbnail(file, 1000, 0.72);
+          const result = await compressImageToThumbnail(
+            file,
+            DEFAULT_MAX_IMAGE_WIDTH,
+            DEFAULT_IMAGE_QUALITY
+          );
+          const ext = result.mimeType === 'image/webp' ? 'webp' : 'jpg';
           compressed.push({
             id: `shot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            label: file.name || `screenshot-${compressed.length + 1}.jpg`,
+            label: file.name || `screenshot-${compressed.length + 1}.${ext}`,
             dataUrl: result.dataUrl,
             sizeBytes: result.sizeBytes,
             uploadedAt: formatEvidenceTimestamp(),
@@ -104,8 +112,12 @@ export function EvidenceUploader({
           });
         }
         onAddItems(compressed);
-      } catch {
-        reportError('Could not process one of the selected images. Try a smaller PNG or JPG.');
+      } catch (err) {
+        const msg =
+          err instanceof Error && err.message
+            ? err.message
+            : 'Could not process one of the selected images. Try a smaller PNG or JPG under 2 MB.';
+        reportError(msg);
       } finally {
         setProcessing(false);
         if (fileInputRef.current) fileInputRef.current.value = '';
@@ -256,7 +268,7 @@ export function EvidenceUploader({
               {processing ? t('ev.processing') : t('ev.dropPrompt')}
             </span>
             <span className="font-mono text-[11px] text-dark-muted">
-              Max 1000px JPEG thumbnail · stored safely in browser vault
+              Max 900px WebP/JPEG (≤ 350 KB) · reject &gt; 2 MB · max {maxFiles} files
             </span>
           </div>
         </div>

@@ -30,7 +30,7 @@ export function LanguageModal({ open, currentCode, onSelect, onClose }: Language
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="modal-enter w-full max-w-lg rounded-sm bg-dark-card border border-dark-outline p-gutter-lg flex flex-col gap-gutter-md"
+        className="modal-enter w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-sm bg-dark-card border border-dark-outline p-4 sm:p-gutter-lg flex flex-col gap-4 sm:gap-gutter-md"
       >
         <div className="flex items-center justify-between gap-gutter-sm">
           <div className="flex flex-col gap-0.5">
@@ -45,7 +45,7 @@ export function LanguageModal({ open, currentCode, onSelect, onClose }: Language
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="w-9 h-9 rounded-full bg-dark-elevated border border-dark-outline text-dark-on-elevated flex items-center justify-center hover:border-primary transition-colors"
+            className="w-10 h-10 shrink-0 rounded-full bg-dark-elevated border border-dark-outline text-dark-on-elevated flex items-center justify-center hover:border-primary transition-colors"
           >
             <span className="material-symbols-outlined" aria-hidden="true">
               close
@@ -59,7 +59,7 @@ export function LanguageModal({ open, currentCode, onSelect, onClose }: Language
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('common.searchLanguage')}
           aria-label={t('common.searchLanguage')}
-          className="w-full min-h-11 px-4 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-body-md focus:border-primary focus:outline-none"
+          className="w-full min-h-11 px-4 rounded-sm bg-dark-surface text-dark-on-surface border border-dark-outline font-body text-base md:text-body-md focus:border-primary focus:outline-none"
         />
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">

@@ -96,6 +96,10 @@ export function AwarenessView({
   const graduateEarned = completedCount >= VIDEO_COURSE_LESSONS.length;
   const [catFilter, setCatFilter] = useState('ALL');
   const [quizOpen, setQuizOpen] = useState(initialSection === 'quiz');
+  const [mobileTab, setMobileTab] = useState<'course' | 'scripts' | 'quiz' | 'rules'>(
+    initialSection === 'quiz' ? 'quiz' : 'course'
+  );
+  const [expandedScriptId, setExpandedScriptId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState(false);
 
@@ -130,37 +134,87 @@ export function AwarenessView({
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline">
       {/* Header */}
-      <section className="px-5 sm:px-8 lg:px-10 py-6 lg:py-8 flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
-        <div className="flex flex-col gap-gutter-xs max-w-2xl">
-          <span className="font-mono text-mono-sm text-primary uppercase">
+      <section className="px-3.5 py-3 sm:px-6 sm:py-5 md:px-8 md:py-7 lg:px-10 lg:py-8 flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-3 md:gap-4 lg:gap-5">
+        <div className="flex flex-col gap-1 sm:gap-gutter-xs max-w-2xl">
+          <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
             {t('aw.eyebrow')}
           </span>
-          <h1 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-dark-on-surface">
+          <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-surface">
             {t('aw.title')}
           </h1>
-          <p className="font-body text-body-md text-dark-muted">
+          <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted">
             {t('aw.sub')}
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => setQuizOpen((v) => !v)}
-          className="min-h-11 px-5 py-2.5 rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-lime-soft whitespace-nowrap w-fit"
+          onClick={() => {
+            setQuizOpen((v) => !v);
+            setMobileTab('quiz');
+          }}
+          className="hidden md:inline-flex items-center justify-center h-9 md:h-11 px-4 md:px-6 rounded-sm bg-primary text-on-primary font-label text-[12.5px] md:text-[14px] font-semibold hover:bg-lime-soft whitespace-nowrap w-fit"
         >
           {quizOpen ? t('aw.hideQuiz') : t('aw.startQuiz')}
         </button>
       </section>
 
+      {/* Mobile-only 1-row sub-tab bar */}
+      <div className="md:hidden sticky top-[52px] sm:top-14 z-20 px-3 py-2 bg-dark-card/95 backdrop-blur border-b border-dark-outline">
+        <div
+          role="tablist"
+          aria-label="Awareness sections"
+          className="grid grid-cols-4 gap-1 p-1 rounded-full bg-dark-surface border border-dark-outline"
+        >
+          {(
+            [
+              ['course', 'Course'],
+              ['scripts', 'Scripts'],
+              ['quiz', 'Quiz'],
+              ['rules', 'Rules'],
+            ] as const
+          ).map(([id, label]) => {
+            const active = mobileTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setMobileTab(id);
+                  if (id === 'quiz') setQuizOpen(true);
+                }}
+                className={`h-8 px-1 rounded-full font-mono text-[11px] font-medium transition-colors truncate ${
+                  active
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-dark-muted hover:text-dark-on-surface'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Interactive Quick Quiz */}
-      {quizOpen && (
-        <section className="p-gutter-lg lg:p-gutter-xl bg-dark-card flex flex-col gap-gutter-md">
+      {(quizOpen || mobileTab === 'quiz') && (
+        <section
+          className={`${
+            mobileTab === 'quiz'
+              ? quizOpen
+                ? 'flex'
+                : 'flex md:hidden'
+              : 'hidden md:flex'
+          } p-3 sm:p-4 md:p-5 lg:p-6 lg:p-gutter-xl bg-dark-card flex-col gap-3 sm:gap-gutter-md`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="font-mono text-mono-sm text-primary uppercase">
+              <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
                 Would you spot this? · Pass at 80%+
               </span>
-              <h2 className="font-headline text-headline-md text-dark-on-card">
+              <h2 className="font-headline text-[15px] sm:text-[18px] md:text-[22px] lg:text-[26px] leading-[1.25] font-semibold text-dark-on-card">
                 2-minute Cyber Safety Quiz
               </h2>
             </div>
@@ -245,17 +299,21 @@ export function AwarenessView({
       )}
 
       {/* Curated YouTube Cyber Safety Video Course */}
-      <section className="px-5 sm:px-8 lg:px-10 py-6 lg:py-8 bg-dark-surface flex flex-col gap-gutter-md">
-        <div className="p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-gutter-sm">
-          <div className="flex flex-wrap items-start justify-between gap-gutter-sm">
+      <section
+        className={`${
+          mobileTab === 'course' ? 'flex' : 'hidden md:flex'
+        } px-3.5 py-3 sm:px-6 sm:py-5 md:px-8 md:py-7 lg:px-10 lg:py-8 bg-dark-surface flex-col gap-2.5 sm:gap-3 md:gap-4 lg:gap-5`}
+      >
+        <div className="p-3 sm:p-4 md:p-5 lg:p-6 rounded-sm bg-dark-card border border-dark-outline flex flex-col gap-2 sm:gap-3 md:gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3 md:gap-4">
             <div className="flex flex-col gap-1 max-w-3xl">
-              <span className="font-mono text-mono-sm text-primary uppercase">
+              <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
                 {t('aw.courseEyebrow')}
               </span>
-              <h2 className="font-headline text-headline-md text-dark-on-surface">
+              <h2 className="font-headline text-[15px] sm:text-[18px] md:text-[22px] lg:text-[26px] leading-[1.25] font-semibold text-dark-on-surface">
                 {t('aw.courseTitle')}
               </h2>
-              <p className="font-body text-body-md text-dark-muted">
+              <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted">
                 Watch official awareness lessons on YouTube, confirm the key takeaway, and mark each module complete (+10 Jagrik Points each, +50 bonus when all 5 are finished).
               </p>
             </div>
@@ -309,7 +367,7 @@ export function AwarenessView({
             return (
               <article
                 key={lesson.id}
-                className={`p-gutter-lg rounded-sm border flex flex-col justify-between gap-gutter-md transition-colors duration-200 ${
+                className={`p-3 sm:p-gutter-lg rounded-sm border flex flex-col justify-between gap-2.5 sm:gap-gutter-md transition-colors duration-200 ${
                   completed
                     ? 'border-safe bg-safe-surface/35'
                     : 'border-dark-outline bg-dark-card hover:border-primary/50'
@@ -371,17 +429,18 @@ export function AwarenessView({
                     </span>
                   </button>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-row sm:flex-wrap gap-2">
                     <a
                       href={lesson.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onWatchCourseLesson(lesson.id)}
-                      className="group flex-1 min-w-[150px] min-h-10 px-3 rounded-sm bg-dark-elevated border border-primary/50 text-primary font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      className="group w-full sm:flex-1 sm:min-w-[150px] min-h-9 sm:min-h-10 px-2.5 sm:px-3 rounded-sm bg-dark-elevated border border-primary/50 text-primary font-label text-[12px] sm:text-label-sm hover:bg-primary hover:text-on-primary transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap"
                     >
-                      <span>{t('aw.watchYoutube')}</span>
+                      <span className="sm:hidden">Watch</span>
+                      <span className="hidden sm:inline">{t('aw.watchYoutube')}</span>
                       <span
-                        className="material-symbols-outlined text-title-md cta-arrow"
+                        className="material-symbols-outlined text-[15px] sm:text-title-md cta-arrow"
                         aria-hidden="true"
                       >
                         north_east
@@ -397,7 +456,7 @@ export function AwarenessView({
                         }
                         onToggleCourseLesson(lesson.id);
                       }}
-                      className={`flex-1 min-w-[150px] min-h-10 px-3 rounded-sm font-label text-label-sm transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                      className={`w-full sm:flex-1 sm:min-w-[150px] min-h-9 sm:min-h-10 px-2.5 sm:px-3 rounded-sm font-label text-[12px] sm:text-label-sm transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap ${
                         completed
                           ? 'bg-safe text-on-safe hover:opacity-90'
                           : takeawayChecked
@@ -405,10 +464,13 @@ export function AwarenessView({
                           : 'bg-dark-surface border border-dark-outline text-dark-muted hover:border-primary hover:text-dark-on-surface'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                      <span className="material-symbols-outlined text-[15px] sm:text-title-md" aria-hidden="true">
                         {completed ? 'check_circle' : 'task_alt'}
                       </span>
-                      <span>{completed ? t('aw.completed') : t('aw.markComplete')}</span>
+                      <span className="sm:hidden">{completed ? 'Done' : 'Done'}</span>
+                      <span className="hidden sm:inline">
+                        {completed ? t('aw.completed') : t('aw.markComplete')}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -419,7 +481,11 @@ export function AwarenessView({
       </section>
 
       {/* Scam of the Week + 7 Golden Rules */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline">
+      <div
+        className={`${
+          mobileTab === 'rules' ? 'grid' : 'hidden md:grid'
+        } grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline`}
+      >
         <article className="lg:col-span-5 p-gutter-lg lg:p-gutter-xl bg-dark-card flex flex-col justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-sm">
             <span className="font-mono text-mono-sm text-primary uppercase">
@@ -477,7 +543,11 @@ export function AwarenessView({
       </div>
 
       {/* Latest Alerts */}
-      <section className="p-gutter-lg lg:p-gutter-xl bg-dark-card flex flex-col gap-gutter-md">
+      <section
+        className={`${
+          mobileTab === 'rules' ? 'flex' : 'hidden md:flex'
+        } p-3.5 sm:p-gutter-lg lg:p-gutter-xl bg-dark-card flex-col gap-3 sm:gap-gutter-md`}
+      >
         <h2 className="font-title text-title-lg text-dark-on-card">
           {t('aw.latestAlerts')}
         </h2>
@@ -503,7 +573,11 @@ export function AwarenessView({
       </section>
 
       {/* Filterable 9-Category Scam Script Library */}
-      <section className="px-5 sm:px-8 lg:px-10 py-6 lg:py-8 flex flex-col gap-gutter-md">
+      <section
+        className={`${
+          mobileTab === 'scripts' ? 'flex' : 'hidden md:flex'
+        } px-3.5 sm:px-8 lg:px-10 py-3.5 sm:py-5 lg:py-8 flex-col gap-3 sm:gap-gutter-md`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
           <h2 className="font-headline text-headline-md text-dark-on-surface">
             Scam Script Library (9 categories)
@@ -512,7 +586,7 @@ export function AwarenessView({
             aria-label="Filter library category"
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value)}
-            className="min-h-10 px-3 rounded-sm bg-dark-card text-dark-on-card border border-dark-outline font-body text-body-md"
+            className="w-full sm:w-auto min-h-11 sm:min-h-10 px-3 rounded-sm bg-dark-card text-dark-on-card border border-dark-outline font-body text-base md:text-body-md"
           >
             <option value="ALL">All 9 categories</option>
             {AWARENESS_ARTICLES.map((a) => (
@@ -523,77 +597,122 @@ export function AwarenessView({
           </select>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-gutter-md">
-          {filteredArticles.map((art) => (
-            <article
-              key={art.id}
-              className="p-gutter-lg rounded-sm bg-dark-card border border-dark-outline flex flex-col justify-between gap-gutter-md"
-            >
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-mono text-mono-sm text-primary uppercase">
-                  {art.category}
-                </span>
-                <h3 className="font-title text-title-lg text-dark-on-card">{art.title}</h3>
-                <p className="font-body text-body-md text-dark-muted">{art.howItWorks}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2 md:gap-gutter-md">
+          {filteredArticles.map((art) => {
+            const isExpanded = expandedScriptId === art.id;
+            return (
+              <article
+                key={art.id}
+                className="rounded-sm bg-dark-card border border-dark-outline flex flex-col justify-between md:p-gutter-lg md:gap-gutter-md overflow-hidden"
+              >
+                {/* Mobile 1-line compact accordion header */}
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => setExpandedScriptId(isExpanded ? null : art.id)}
+                  className="md:hidden w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-dark-elevated/40 transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="font-title text-[13px] font-semibold text-dark-on-card truncate">
+                      {art.title}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-sm bg-dark-elevated border border-dark-outline font-mono text-[9.5px] text-primary uppercase max-w-[92px] truncate">
+                      {art.category}
+                    </span>
+                    <span
+                      className={`material-symbols-outlined text-[18px] text-dark-muted transition-transform duration-200 ${
+                        isExpanded ? 'rotate-180 text-primary' : ''
+                      }`}
+                      aria-hidden="true"
+                    >
+                      expand_more
+                    </span>
+                  </div>
+                </button>
 
-                <div className="pt-2">
-                  <span className="font-mono text-[11px] text-danger uppercase">Red flags</span>
-                  <ul className="list-disc list-inside font-label text-label-sm text-dark-on-card/90 mt-1 space-y-0.5">
-                    {art.redFlags.map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                </div>
+                {/* Body: collapsible on < md, always visible on md+ */}
+                <div
+                  className={`${
+                    isExpanded ? 'flex border-t border-dark-outline px-3 py-3' : 'hidden'
+                  } md:flex md:border-t-0 md:p-0 flex-col justify-between gap-3 md:gap-gutter-md flex-1`}
+                >
+                  <div className="flex flex-col gap-gutter-xs">
+                    <span className="hidden md:inline font-mono text-mono-sm text-primary uppercase">
+                      {art.category}
+                    </span>
+                    <h3 className="hidden md:block font-title text-title-lg text-dark-on-card">
+                      {art.title}
+                    </h3>
+                    <p className="font-body text-[12.5px] md:text-body-md text-dark-muted">
+                      {art.howItWorks}
+                    </p>
 
-                <div className="pt-2">
-                  <span className="font-mono text-[11px] text-safe uppercase">What to do</span>
-                  <ul className="list-disc list-inside font-label text-label-sm text-dark-muted mt-1 space-y-0.5">
-                    {art.whatToDo.map((w) => (
-                      <li key={w}>{w}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+                    <div className="pt-2">
+                      <span className="font-mono text-[11px] text-danger uppercase">Red flags</span>
+                      <ul className="list-disc list-inside font-label text-label-sm text-dark-on-card/90 mt-1 space-y-0.5">
+                        {art.redFlags.map((f) => (
+                          <li key={f}>{f}</li>
+                        ))}
+                      </ul>
+                    </div>
 
-              <div className="flex flex-col gap-2 pt-gutter-sm border-t border-dark-outline">
-                <span className="font-mono text-[11px] text-dark-muted">
-                  Report: {art.whereToReport}
-                </span>
-                <span className="font-mono text-[10px] text-dark-muted">
-                  Reviewed {art.lastReviewed} ·{' '}
-                  <a
-                    href={art.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    {art.sourceLabel}
-                  </a>
-                </span>
-                <div className="flex gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onSelectTab('check')}
-                    className="flex-1 min-h-9 px-3 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-label-sm hover:border-primary"
-                  >
-                    Check a message
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectTab('help')}
-                    className="flex-1 min-h-9 px-3 rounded-sm bg-dark-elevated border border-dark-outline text-primary font-label text-label-sm hover:border-primary"
-                  >
-                    Ask assistant
-                  </button>
+                    <div className="pt-2">
+                      <span className="font-mono text-[11px] text-safe uppercase">What to do</span>
+                      <ul className="list-disc list-inside font-label text-label-sm text-dark-muted mt-1 space-y-0.5">
+                        {art.whatToDo.map((w) => (
+                          <li key={w}>{w}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2 pt-gutter-sm border-t border-dark-outline">
+                    <span className="font-mono text-[11px] text-dark-muted">
+                      Report: {art.whereToReport}
+                    </span>
+                    <span className="font-mono text-[10px] text-dark-muted">
+                      Reviewed {art.lastReviewed} ·{' '}
+                      <a
+                        href={art.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline"
+                      >
+                        {art.sourceLabel}
+                      </a>
+                    </span>
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => onSelectTab('check')}
+                        className="flex-1 min-h-9 px-3 rounded-sm bg-dark-elevated border border-dark-outline text-dark-on-elevated font-label text-label-sm hover:border-primary"
+                      >
+                        Check a message
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectTab('help')}
+                        className="flex-1 min-h-9 px-3 rounded-sm bg-dark-elevated border border-dark-outline text-primary font-label text-label-sm hover:border-primary"
+                      >
+                        Ask assistant
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </section>
 
       {/* For Families & Groups */}
-      <section className="p-gutter-lg lg:p-gutter-xl bg-dark-card grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+      <section
+        className={`${
+          mobileTab === 'rules' ? 'grid' : 'hidden md:grid'
+        } p-3.5 sm:p-gutter-lg lg:p-gutter-xl bg-dark-card grid-cols-1 md:grid-cols-2 gap-4 sm:gap-gutter-lg`}
+      >
         <div className="flex flex-col gap-2">
           <span className="font-mono text-mono-sm text-primary uppercase">
             For Families &amp; Groups

@@ -200,13 +200,13 @@ export function NotificationPopover({
         aria-label={t('prof.notifications')}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`relative inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors duration-200 ${
+        className={`relative inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full border transition-colors duration-200 active:scale-[0.96] ${
           open
             ? 'bg-dark-elevated border-primary text-primary'
             : 'bg-dark-card border-dark-outline text-dark-on-card hover:border-primary'
         }`}
       >
-        <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+        <span className="material-symbols-outlined text-[18px] sm:text-title-md" aria-hidden="true">
           notifications
         </span>
         {unreadCount > 0 && (
@@ -227,10 +227,10 @@ export function NotificationPopover({
         <div
           role="dialog"
           aria-label={t('prof.notifications')}
-          className="modal-enter absolute right-0 top-11 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-sm bg-dark-card border border-dark-outline shadow-2xl overflow-hidden flex flex-col"
+          className="modal-enter fixed left-3 right-3 top-[60px] max-h-[70dvh] sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-[340px] sm:max-h-[460px] z-50 rounded-sm bg-dark-card border border-dark-outline shadow-2xl overflow-hidden flex flex-col"
         >
           {/* Header */}
-          <div className="px-3.5 py-2.5 border-b border-dark-outline bg-dark-surface flex items-center justify-between gap-2">
+          <div className="px-3.5 py-2.5 border-b border-dark-outline bg-dark-surface flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-mono text-[11px] uppercase tracking-wider text-primary truncate">
                 {t('prof.notifications')}
@@ -245,7 +245,7 @@ export function NotificationPopover({
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="font-mono text-[10px] uppercase text-dark-muted hover:text-primary transition-colors whitespace-nowrap shrink-0"
+                className="font-mono text-[11px] uppercase text-dark-muted hover:text-primary transition-colors whitespace-nowrap shrink-0"
               >
                 Mark all read
               </button>
@@ -253,7 +253,7 @@ export function NotificationPopover({
           </div>
 
           {/* Live Alert Feed */}
-          <div className="max-h-[340px] overflow-y-auto divide-y divide-dark-outline">
+          <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-dark-outline">
             {items.length === 0 ? (
               <div className="px-4 py-8 text-center flex flex-col items-center gap-1.5">
                 <span

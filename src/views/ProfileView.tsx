@@ -68,6 +68,8 @@ export function ProfileView({
   const [authEmail, setAuthEmail] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
   const [hoveredBadge, setHoveredBadge] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<'badges' | 'account' | 'display' | 'alerts'>('badges');
+  const [selectedBadgeCode, setSelectedBadgeCode] = useState<string | null>(null);
 
   const currentLevel = getLevelForPoints(profile.points);
   const unlockedCount = BADGE_DEFS.filter(
@@ -91,40 +93,40 @@ export function ProfileView({
   return (
     <div className="view-enter flex flex-col divide-y divide-dark-outline">
       {/* Citizen Sentinel Status Hero Card */}
-      <section className="px-5 sm:px-8 lg:px-10 py-6 lg:py-8 bg-dark-card flex flex-col gap-gutter-lg">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-gutter-lg">
-          <div className="flex flex-col gap-gutter-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-mono-sm text-primary uppercase">
+      <section className="px-3.5 py-3 sm:px-6 sm:py-5 md:px-8 md:py-7 lg:px-10 lg:py-8 bg-dark-card flex flex-col gap-3 sm:gap-gutter-lg">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 sm:gap-gutter-lg">
+          <div className="flex flex-col gap-1 sm:gap-gutter-xs">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-primary uppercase">
                 {t('prof.eyebrow')}
               </span>
               <span className="text-dark-muted">·</span>
-              <span className="font-mono text-mono-sm text-dark-muted">
+              <span className="font-mono text-[10px] md:text-[11.5px] text-dark-muted">
                 {profile.coarseArea} (area level only)
               </span>
             </div>
-            <h1 className="font-headline text-headline-lg-mobile sm:text-display-lg text-dark-on-card">
+            <h1 className="font-headline text-[20px] leading-[1.18] sm:text-[28px] md:text-[34px] lg:text-[42px] md:leading-[1.12] tracking-[-0.02em] font-semibold text-dark-on-card">
               {t(levelKey(currentLevel.level))} (L{currentLevel.level})
             </h1>
-            <p className="font-body text-body-md text-dark-muted">
+            <p className="font-body text-[12.5px] sm:text-[13.5px] md:text-[14.5px] lg:text-[15px] leading-[1.45] md:leading-[1.55] text-dark-muted">
               Greeting pill name: <strong className="text-primary">{profile.alias || t('common.citizen')}</strong> · Private by default (opt-in only for public display)
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-gutter-sm shrink-0">
-            <div className="p-gutter-md rounded-sm bg-dark-elevated border border-dark-outline text-center min-w-[130px]">
-              <div className="font-mono text-headline-lg text-primary tabular-nums">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4 shrink-0">
+            <div className="p-2.5 sm:p-gutter-md rounded-sm bg-dark-elevated border border-dark-outline text-center min-w-0 sm:min-w-[130px]">
+              <div className="font-mono text-[20px] sm:text-headline-lg font-semibold text-primary tabular-nums leading-tight">
                 {profile.points}
               </div>
-              <div className="font-mono text-[11px] text-dark-muted uppercase">
+              <div className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-dark-muted uppercase">
                 {t('prof.points')}
               </div>
             </div>
-            <div className="p-gutter-md rounded-sm bg-dark-elevated border border-dark-outline text-center min-w-[130px]">
-              <div className="font-mono text-headline-lg text-safe tabular-nums">
+            <div className="p-2.5 sm:p-gutter-md rounded-sm bg-dark-elevated border border-dark-outline text-center min-w-0 sm:min-w-[130px]">
+              <div className="font-mono text-[20px] sm:text-headline-lg font-semibold text-safe tabular-nums leading-tight">
                 {unlockedCount} / {BADGE_DEFS.length}
               </div>
-              <div className="font-mono text-[11px] text-dark-muted uppercase">
+              <div className="font-mono text-[10px] md:text-[11.5px] tracking-[0.05em] text-dark-muted uppercase">
                 {t('prof.badgesEarned')}
               </div>
             </div>
@@ -160,30 +162,78 @@ export function ProfileView({
         </div>
       </section>
 
-      {/* All 10 Cyber Safety Badges Grid */}
-      <section className="px-5 sm:px-8 lg:px-10 py-6 lg:py-8 flex flex-col gap-gutter-md">
+      {/* Mobile-only 1-row sub-tab bar */}
+      <div className="md:hidden sticky top-[52px] sm:top-14 z-20 px-3 py-2 bg-dark-card/95 backdrop-blur border-b border-dark-outline">
+        <div
+          role="tablist"
+          aria-label="Profile sections"
+          className="grid grid-cols-4 gap-1 p-1 rounded-full bg-dark-surface border border-dark-outline"
+        >
+          {(
+            [
+              ['badges', 'Badges'],
+              ['account', 'Account'],
+              ['display', 'Display'],
+              ['alerts', 'Alerts'],
+            ] as const
+          ).map(([id, label]) => {
+            const active = mobileTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(id)}
+                className={`h-8 px-1 rounded-full font-mono text-[11px] font-medium transition-colors truncate ${
+                  active
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-dark-muted hover:text-dark-on-surface'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* All 11 Cyber Safety Badges Grid */}
+      <section
+        className={`${
+          mobileTab === 'badges' ? 'flex' : 'hidden md:flex'
+        } px-3.5 py-3 sm:px-6 sm:py-5 md:px-8 md:py-7 lg:px-10 lg:py-8 flex-col gap-2.5 sm:gap-3 md:gap-4 lg:gap-5`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-headline text-headline-md text-dark-on-surface">
+          <h2 className="font-headline text-[15px] sm:text-[18px] md:text-[22px] lg:text-[26px] leading-[1.25] font-semibold text-dark-on-surface">
             {t('prof.badgesTitle')} ({BADGE_DEFS.length})
           </h2>
-          <span className="font-mono text-mono-sm text-dark-muted">
-            Illustrative starting state · Live-updating
+          <span className="font-mono text-[10px] md:text-[11.5px] text-dark-muted">
+            <span className="md:hidden">Tap any badge for details</span>
+            <span className="hidden md:inline">Illustrative starting state · Live-updating</span>
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-gutter-sm">
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-4">
           {BADGE_DEFS.map((b) => {
             const val = profile.stats[b.statKey] ?? 0;
             const unlocked = val >= b.target;
             const pct = Math.min(100, Math.round((val / b.target) * 100));
             const isSpecial = Boolean(b.special);
+            const isSelected = selectedBadgeCode === b.code;
             return (
-              <div
+              <button
+                type="button"
                 key={b.code}
                 onMouseEnter={() => setHoveredBadge(b.code)}
                 onMouseLeave={() => setHoveredBadge(null)}
+                onClick={() => setSelectedBadgeCode(isSelected ? null : b.code)}
                 title={b.description}
-                className={`relative p-gutter-md rounded-sm border flex flex-col justify-between gap-2 transition-colors ${
+                className={`relative p-2 sm:p-gutter-md rounded-sm border flex flex-col justify-between gap-1.5 sm:gap-2 text-left transition-colors min-w-0 ${
+                  isSelected
+                    ? 'ring-1 ring-primary'
+                    : ''
+                } ${
                   unlocked && isSpecial
                     ? 'bg-safe-surface border-2 border-[#E0FF91] text-on-safe-surface shadow-[0_0_0_1px_rgba(224,255,145,0.28)]'
                     : unlocked
@@ -193,9 +243,9 @@ export function ProfileView({
                     : 'bg-dark-card border-dark-outline text-dark-on-card'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1">
+                <div className="w-full flex items-center justify-between gap-1 min-w-0">
                   <span
-                    className={`w-9 h-9 rounded-sm font-mono text-mono-sm flex items-center justify-center ${
+                    className={`w-6 h-6 sm:w-9 sm:h-9 shrink-0 rounded-sm font-mono text-[9.5px] sm:text-[10px] md:text-[11.5px] flex items-center justify-center ${
                       unlocked
                         ? 'bg-primary text-on-primary'
                         : isSpecial
@@ -206,7 +256,13 @@ export function ProfileView({
                     {b.code}
                   </span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-sm font-mono text-[10px] uppercase ${
+                    className={`sm:hidden w-2 h-2 rounded-full shrink-0 ${
+                      unlocked ? 'bg-safe' : isSpecial ? 'bg-primary' : 'bg-dark-outline'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`hidden sm:inline px-1.5 py-0.5 shrink-0 rounded-sm font-mono text-[9.5px] sm:text-[10px] uppercase whitespace-nowrap ${
                       unlocked
                         ? isSpecial
                           ? 'bg-primary text-on-primary'
@@ -220,11 +276,11 @@ export function ProfileView({
                   </span>
                 </div>
 
-                <div>
-                  <div className="font-title text-title-md leading-snug">
+                <div className="min-w-0">
+                  <div className="font-title text-[11px] sm:text-title-md leading-[1.25] font-semibold line-clamp-2">
                     {badgeKey(b.code) ? t(badgeKey(b.code)!) : b.name}
                   </div>
-                  <div className="font-mono text-[11px] opacity-80 tabular-nums mt-0.5">
+                  <div className="font-mono text-[9.5px] sm:text-[11px] opacity-80 tabular-nums mt-0.5">
                     {Math.min(val, b.target)} / {b.target}
                   </div>
                 </div>
@@ -237,26 +293,76 @@ export function ProfileView({
                 </div>
 
                 {hoveredBadge === b.code && (
-                  <p className="font-label text-[11px] text-dark-on-surface bg-dark-surface border border-primary/50 rounded-sm p-1.5">
+                  <p className="hidden md:block font-label text-[11px] text-dark-on-surface bg-dark-surface border border-primary/50 rounded-sm p-1.5">
                     <AutoTranslate text={b.description} />
                   </p>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>
 
+        {/* Mobile tap-to-inspect badge description banner */}
+        {selectedBadgeCode && (() => {
+          const picked = BADGE_DEFS.find((b) => b.code === selectedBadgeCode);
+          if (!picked) return null;
+          const val = profile.stats[picked.statKey] ?? 0;
+          const unlocked = val >= picked.target;
+          return (
+            <div className="md:hidden p-2.5 rounded-sm bg-dark-card border border-primary/60 flex items-start justify-between gap-2">
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-[10px] text-primary font-semibold">
+                    {picked.code}
+                  </span>
+                  <span className="font-title text-[12.5px] font-semibold text-dark-on-card">
+                    {badgeKey(picked.code) ? t(badgeKey(picked.code)!) : picked.name}
+                  </span>
+                  <span className="font-mono text-[9.5px] uppercase text-dark-muted">
+                    · {unlocked ? t('prof.unlocked') : picked.special ? t('prof.special') : t('prof.locked')}
+                  </span>
+                </div>
+                <p className="font-label text-[11.5px] text-dark-muted leading-snug">
+                  <AutoTranslate text={picked.description} />
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close badge details"
+                onClick={() => setSelectedBadgeCode(null)}
+                className="p-1 text-dark-muted hover:text-primary shrink-0"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            </div>
+          );
+        })()}
+
         {/* Anti-Gaming & Integrity Notice */}
-        <div className="p-gutter-md rounded-sm bg-dark-card border border-dark-outline font-label text-label-sm text-dark-muted">
+        <div className="p-2.5 sm:p-gutter-md rounded-sm bg-dark-card border border-dark-outline font-label text-[11.5px] sm:text-label-sm text-dark-muted">
           {t('prof.antiGaming')}
         </div>
       </section>
 
       {/* Settings Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline">
+      <div
+        className={`${
+          mobileTab === 'badges' ? 'hidden md:grid' : 'grid'
+        } grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline`}
+      >
         {/* Account + Language & Accessibility */}
-        <section className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg bg-dark-surface">
-          <div className="flex flex-col gap-gutter-sm">
+        <section
+          className={`${
+            mobileTab === 'account' || mobileTab === 'display' ? 'flex' : 'hidden md:flex'
+          } p-3.5 sm:p-gutter-lg lg:p-gutter-xl flex-col gap-gutter-lg bg-dark-surface`}
+        >
+          <div
+            className={`${
+              mobileTab === 'account' ? 'flex' : 'hidden md:flex'
+            } flex-col gap-gutter-sm`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-title text-title-lg text-dark-on-surface">
                 {t('prof.accountTitle')}
@@ -397,7 +503,11 @@ export function ProfileView({
             )}
           </div>
 
-          <div className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-dark-outline">
+          <div
+            className={`${
+              mobileTab === 'display' ? 'flex' : 'hidden md:flex'
+            } flex-col gap-gutter-sm md:pt-gutter-md md:border-t md:border-dark-outline`}
+          >
             <h2 className="font-title text-title-lg text-dark-on-surface">
               {t('prof.langAccess')}
             </h2>
@@ -426,13 +536,13 @@ export function ProfileView({
                 <div
                   role="group"
                   aria-label={t('theme.label')}
-                  className="inline-flex rounded-sm border border-dark-outline overflow-hidden shrink-0"
+                  className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto rounded-sm border border-dark-outline overflow-hidden shrink-0"
                 >
                   <button
                     type="button"
                     aria-pressed={theme === 'dark'}
                     onClick={() => onSetTheme('dark')}
-                    className={`h-9 px-3 font-mono text-[11px] uppercase flex items-center gap-1.5 transition-colors ${
+                    className={`min-h-11 sm:h-9 px-3 font-mono text-[11px] uppercase flex items-center justify-center gap-1.5 transition-colors ${
                       theme === 'dark'
                         ? 'bg-primary text-on-primary font-semibold'
                         : 'bg-dark-surface text-dark-muted hover:text-dark-on-surface'
@@ -447,7 +557,7 @@ export function ProfileView({
                     type="button"
                     aria-pressed={theme === 'light'}
                     onClick={() => onSetTheme('light')}
-                    className={`h-9 px-3 font-mono text-[11px] uppercase flex items-center gap-1.5 border-l border-dark-outline transition-colors ${
+                    className={`min-h-11 sm:h-9 px-3 font-mono text-[11px] uppercase flex items-center justify-center gap-1.5 border-l border-dark-outline transition-colors ${
                       theme === 'light'
                         ? 'bg-primary text-on-primary font-semibold'
                         : 'bg-dark-surface text-dark-muted hover:text-dark-on-surface'
@@ -499,7 +609,11 @@ export function ProfileView({
         </section>
 
         {/* Notifications */}
-        <section className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm bg-dark-card">
+        <section
+          className={`${
+            mobileTab === 'alerts' ? 'flex' : 'hidden md:flex'
+          } p-3.5 sm:p-gutter-lg lg:p-gutter-xl flex-col gap-gutter-sm bg-dark-card`}
+        >
           <h2 className="font-title text-title-lg text-dark-on-card">{t('prof.notifications')}</h2>
           <p className="font-label text-label-sm text-dark-muted">
             {t('prof.notifNote')}
