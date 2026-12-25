@@ -1,7 +1,6 @@
 # JagrikONE
 
-**Live Demo Link---
--https://jagrikone.ai.studio
+**Live Demo Link---https://jagrikone.ai.studio
 
 **Check. Report. Follow up.** — An independent civic-tech AI-powered cyber safety platform built by **Team Heisenbug**.
 
