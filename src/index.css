@@ -347,12 +347,21 @@
   transform: translate(2px, -2px);
 }
 
-/* Architectural Leaflet Overrides (theme-aware) */
-.jagrik-leaflet .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(175deg) brightness(0.68) contrast(1.05) saturate(0.45);
+/* Architectural Leaflet Overrides (theme-aware across dark/midnight/light/sand) */
+.jagrik-leaflet {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
 }
-[data-theme="light"] .jagrik-leaflet .leaflet-tile-pane {
-  filter: saturate(0.7) contrast(1.02);
+.jagrik-leaflet .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(175deg) brightness(0.72) contrast(1.06) saturate(0.45);
+}
+[data-theme="midnight"] .jagrik-leaflet .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(190deg) brightness(0.62) contrast(1.12) saturate(0.4);
+}
+[data-theme="light"] .jagrik-leaflet .leaflet-tile-pane,
+[data-theme="sand"] .jagrik-leaflet .leaflet-tile-pane {
+  filter: saturate(0.8) contrast(1.02);
 }
 .jagrik-leaflet .leaflet-control-zoom a {
   background: var(--bg-card) !important;
@@ -364,6 +373,22 @@
   background: var(--bg-elevated) !important;
   color: var(--accent-text) !important;
 }
+.jagrik-leaflet .leaflet-tooltip {
+  background: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-outline) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-size: 12px !important;
+  padding: 5px 8px !important;
+}
+.jagrik-leaflet .leaflet-tooltip-top::before {
+  border-top-color: var(--border-outline) !important;
+}
+.jagrik-leaflet .leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--border-outline) !important;
+}
 .jagrik-leaflet .leaflet-control-attribution {
   background: color-mix(in srgb, var(--bg-surface) 88%, transparent) !important;
   color: var(--text-muted) !important;
@@ -372,7 +397,13 @@
 .jagrik-leaflet .leaflet-control-attribution a {
   color: var(--accent-text) !important;
 }
+.jagrik-marker-icon {
+  background: transparent !important;
+  border: none !important;
+}
 .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
   background: var(--bg-surface) !important;
   font-family: "Plus Jakarta Sans", sans-serif !important;
 }

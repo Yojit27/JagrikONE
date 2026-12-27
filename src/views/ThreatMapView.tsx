@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import type { CommunityReport, NavTab, ThreatCluster } from '../lib/supabaseSchema';
 import { THREAT_CLUSTERS } from '../data/seedData';
 import { getAccumulatedCount, resolveDispatchStatus } from '../lib/dispatch';
@@ -32,6 +33,63 @@ interface ThreatMapViewProps {
   };
   onRequestGps: () => void;
   onSelectTab: (tab: NavTab, preset?: string) => void;
+  theme?: string;
+}
+
+interface ThemePalette {
+  surface: string;
+  card: string;
+  elevated: string;
+  outline: string;
+  text: string;
+  muted: string;
+  accent: string;
+  accentText: string;
+  onAccent: string;
+  danger: string;
+  safe: string;
+}
+
+function readThemePalette(): ThemePalette {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return {
+      surface: '#19272D',
+      card: '#1F3037',
+      elevated: '#263B43',
+      outline: '#36464C',
+      text: '#FFFFFF',
+      muted: '#ACB9BC',
+      accent: '#E0FF91',
+      accentText: '#E0FF91',
+      onAccent: '#19272D',
+      danger: '#E5442C',
+      safe: '#2E9E6B',
+    };
+  }
+  const s = window.getComputedStyle(document.documentElement);
+  const v = (name: string, fallback: string) => s.getPropertyValue(name).trim() || fallback;
+  return {
+    surface: v('--bg-surface', '#19272D'),
+    card: v('--bg-card', '#1F3037'),
+    elevated: v('--bg-elevated', '#263B43'),
+    outline: v('--border-outline', '#36464C'),
+    text: v('--text-main', '#FFFFFF'),
+    muted: v('--text-muted', '#ACB9BC'),
+    accent: v('--accent', '#E0FF91'),
+    accentText: v('--accent-text', '#E0FF91'),
+    onAccent: v('--on-accent', '#19272D'),
+    danger: v('--danger', '#E5442C'),
+    safe: v('--safe', '#2E9E6B'),
+  };
+}
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 type MapLayerMode = 'density' | 'velocity' | 'similarity';
@@ -58,18 +116,47 @@ export function ThreatMapView({
   gpsState,
   onRequestGps,
   onSelectTab,
+  theme,
 }: ThreatMapViewProps) {
   const { t } = useLanguage();
   const [layer, setLayer] = useState<MapLayerMode>('density');
   const [useSvgFallback, setUseSvgFallback] = useState(false);
+  const [tileErrorCount, setTileErrorCount] = useState(0);
+  const [retryKey, setRetryKey] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [dismissedPrompt, setDismissedPrompt] = useState(false);
   const [showAreaPicker, setShowAreaPicker] = useState(false);
   const [mobilePanelTab, setMobilePanelTab] = useState<'clusters' | 'selected'>('clusters');
+  const [activeThemeName, setActiveThemeName] = useState<string>(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.getAttribute('data-theme') || theme || 'dark';
+    }
+    return theme || 'dark';
+  });
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const radiusCircleRef = useRef<L.Circle | null>(null);
+  const lastFitKeyRef = useRef<string>('');
+
+  // Keep palette synchronized with explicit prop or live document data-theme switches
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const sync = () => {
+      setActiveThemeName(document.documentElement.getAttribute('data-theme') || theme || 'dark');
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, [theme]);
+
+  const palette = useMemo(() => {
+    // Re-read computed CSS vars whenever theme changes
+    void activeThemeName;
+    return readThemePalette();
+  }, [activeThemeName]);
 
   const activeCenter = useMemo(() => {
     if (
@@ -211,23 +298,28 @@ export function ThreatMapView({
   }, [visibleClusters, selectedId]);
 
   const colorForCluster = (c: ThreatCluster) => {
-    if (layer === 'velocity') return '#E5442C';
-    if (layer === 'similarity') return '#E0FF91';
+    if (layer === 'velocity') return palette.danger;
+    if (layer === 'similarity') return palette.accent;
     return c.verification === 'Officially confirmed incident'
-      ? '#E5442C'
+      ? palette.danger
       : c.verification === 'Accumulating 24h bundle'
-      ? '#E0FF91'
-      : '#2E9E6B';
+      ? palette.accent
+      : palette.safe;
+  };
+
+  const handleRetryLiveMap = () => {
+    setTileErrorCount(0);
+    setUseSvgFallback(false);
+    setRetryKey((k) => k + 1);
+    lastFitKeyRef.current = '';
   };
 
   const handleRecenter500m = () => {
     onScopeChange('500m');
     if (mapInstanceRef.current && !useSvgFallback) {
-      const circle = L.circle([activeCenter.lat, activeCenter.lng], {
-        radius: RADIUS_METERS,
-      });
-      mapInstanceRef.current.flyToBounds(circle.getBounds().pad(0.18), {
-        duration: 0.65,
+      const bounds = L.latLng(activeCenter.lat, activeCenter.lng).toBounds(RADIUS_METERS * 2);
+      mapInstanceRef.current.fitBounds(bounds, {
+        padding: [28, 28],
         maxZoom: 16,
       });
     } else {
@@ -235,139 +327,266 @@ export function ThreatMapView({
     }
   };
 
+  // Effect 1: StrictMode-safe Leaflet map lifecycle + tile error tracking + ResizeObserver
   useEffect(() => {
-    if (useSvgFallback || !mapContainerRef.current) return;
-
-    if (!mapInstanceRef.current) {
-      try {
-        const map = L.map(mapContainerRef.current, {
-          center: [activeCenter.lat, activeCenter.lng],
-          zoom: 15,
-          zoomControl: true,
-        });
-
-        let tileErrors = 0;
-        const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 18,
-          minZoom: 4,
-        });
-        tiles.on('tileerror', () => {
-          tileErrors += 1;
-          if (tileErrors >= 3) {
-            setUseSvgFallback(true);
-          }
-        });
-        tiles.addTo(map);
-
-        layerGroupRef.current = L.layerGroup().addTo(map);
-        mapInstanceRef.current = map;
-      } catch {
-        setUseSvgFallback(true);
-        return;
+    if (useSvgFallback) {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        layerGroupRef.current = null;
+        radiusCircleRef.current = null;
       }
+      return;
     }
 
+    const container = mapContainerRef.current;
+    if (!container) return;
+
+    // Clean up any existing instance (StrictMode double-mount or retry safety)
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.remove();
+      mapInstanceRef.current = null;
+      layerGroupRef.current = null;
+      radiusCircleRef.current = null;
+    }
+    const containerWithId = container as HTMLDivElement & { _leaflet_id?: number };
+    if (containerWithId._leaflet_id) {
+      delete containerWithId._leaflet_id;
+    }
+
+    let map: L.Map;
+    try {
+      map = L.map(container, {
+        center: [activeCenter.lat, activeCenter.lng],
+        zoom: 15,
+        zoomControl: true,
+        scrollWheelZoom: true,
+      });
+    } catch {
+      setUseSvgFallback(true);
+      return;
+    }
+
+    const failedTiles = new Set<string>();
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+      minZoom: 4,
+    });
+
+    tiles.on('tileerror', (ev) => {
+      const tileEl = ev.tile as HTMLImageElement | undefined;
+      const srcKey = tileEl?.src || `${Math.random()}`;
+      if (!failedTiles.has(srcKey)) {
+        failedTiles.add(srcKey);
+        setTileErrorCount(failedTiles.size);
+        if (failedTiles.size >= 5) {
+          console.info('[ThreatMap] Switching to SVG fallback', {
+            tileErrors: failedTiles.size,
+            width: Math.round(container.getBoundingClientRect().width),
+            height: Math.round(container.getBoundingClientRect().height),
+          });
+          setUseSvgFallback(true);
+        }
+      }
+    });
+
+    tiles.on('tileload', (ev) => {
+      const tileEl = ev.tile as HTMLImageElement | undefined;
+      if (tileEl?.src && failedTiles.has(tileEl.src)) {
+        failedTiles.delete(tileEl.src);
+        setTileErrorCount(failedTiles.size);
+      }
+    });
+
+    tiles.addTo(map);
+    const group = L.layerGroup().addTo(map);
+    layerGroupRef.current = group;
+    mapInstanceRef.current = map;
+    lastFitKeyRef.current = '';
+
+    // Guarantee crisp tile layout after mount, CSS transitions, drawer close, and orientation changes
+    const invalidate = () => {
+      if (mapInstanceRef.current === map) {
+        map.invalidateSize(true);
+      }
+    };
+    const mountRect = container.getBoundingClientRect();
+    console.info('[ThreatMap] mounted', {
+      width: Math.round(mountRect.width),
+      height: Math.round(mountRect.height),
+      tileErrors: failedTiles.size,
+    });
+    invalidate();
+    const rafId = window.requestAnimationFrame(invalidate);
+    const t1 = window.setTimeout(invalidate, 100);
+    const t2 = window.setTimeout(invalidate, 350);
+    const t3 = window.setTimeout(invalidate, 700);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => invalidate());
+      ro.observe(container);
+    }
+
+    const onWindowResize = () => invalidate();
+    window.addEventListener('resize', onWindowResize);
+    window.addEventListener('orientationchange', onWindowResize);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+      ro?.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+      window.removeEventListener('orientationchange', onWindowResize);
+      map.remove();
+      if (mapInstanceRef.current === map) {
+        mapInstanceRef.current = null;
+        layerGroupRef.current = null;
+        radiusCircleRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [useSvgFallback, retryKey]);
+
+  // Effect 2: Draw theme-aware 500m ring + custom L.divIcon markers (NO default PNG icons)
+  useEffect(() => {
     const map = mapInstanceRef.current;
     const group = layerGroupRef.current;
-    if (!map || !group) return;
+    if (useSvgFallback || !map || !group) return;
 
     group.clearLayers();
+    radiusCircleRef.current = null;
 
-    let radiusCircle: L.Circle | null = null;
+    const ringStroke =
+      activeThemeName === 'light' || activeThemeName === 'sand' ? palette.accentText : palette.accent;
+
     if (scope === '500m') {
-      radiusCircle = L.circle([activeCenter.lat, activeCenter.lng], {
-        color: '#E0FF91',
-        weight: 2,
+      const circle = L.circle([activeCenter.lat, activeCenter.lng], {
+        color: ringStroke,
+        weight: 1.5,
         dashArray: '6 6',
-        fillColor: '#E0FF91',
-        fillOpacity: 0.06,
+        fillColor: ringStroke,
+        fillOpacity: 0.08,
         radius: RADIUS_METERS,
       }).addTo(group);
+      radiusCircleRef.current = circle;
 
-      L.circleMarker([activeCenter.lat, activeCenter.lng], {
-        radius: 5.5,
-        color: '#19272D',
-        weight: 2,
-        fillColor: '#E0FF91',
-        fillOpacity: 1,
+      // Center user pin (custom divIcon)
+      L.marker([activeCenter.lat, activeCenter.lng], {
+        icon: L.divIcon({
+          className: 'jagrik-marker-icon',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+          html: `<div style="width:18px;height:18px;border-radius:9999px;background:${palette.accent};border:3px solid ${palette.card};box-shadow:0 0 0 2px ${ringStroke},0 2px 8px rgba(0,0,0,0.4);"></div>`,
+        }),
       })
-        .bindTooltip(`Center: ${activeCenter.label}`, { direction: 'bottom' })
+        .bindTooltip(`Center: ${escapeHtml(activeCenter.label)}`, { direction: 'bottom', offset: [0, 8] })
         .addTo(group);
 
       const labelLat = activeCenter.lat + RADIUS_METERS / 111320;
       L.marker([labelLat, activeCenter.lng], {
         interactive: false,
         icon: L.divIcon({
-          className: '',
-          html: `<div style="transform:translate(-50%,-50%);background:#19272D;border:1px solid #E0FF91;color:#E0FF91;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.06em;padding:2px 8px;border-radius:2px;white-space:nowrap;">500m RADIUS</div>`,
+          className: 'jagrik-marker-icon',
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+          html: `<div style="transform:translate(-50%,-50%);background:${palette.card};border:1px solid ${ringStroke};color:${ringStroke};font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.06em;padding:2px 8px;border-radius:2px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.28);">500m RADIUS</div>`,
         }),
       }).addTo(group);
     }
 
-    const markerBoundsPoints: Array<[number, number]> = [];
+    const markerPoints: Array<[number, number]> = [];
     visibleClusters.forEach((c) => {
       const col = colorForCluster(c);
       const isSelected = selected?.id === c.id;
       const circleRadius =
         scope === '500m'
-          ? Math.max(45, Math.min(95, c.independentReports * 6))
-          : Math.max(40000, c.independentReports * 8000);
+          ? Math.max(42, Math.min(90, c.independentReports * 6))
+          : Math.max(22000, c.independentReports * 6000);
 
-      const circle = L.circle([c.lat, c.lng], {
+      // Translucent coverage halo
+      const halo = L.circle([c.lat, c.lng], {
         color: col,
         fillColor: col,
-        fillOpacity: isSelected ? 0.36 : 0.2,
-        weight: isSelected ? 3 : 1.5,
+        fillOpacity: isSelected ? 0.28 : 0.14,
+        weight: isSelected ? 2 : 1,
         radius: circleRadius,
+        interactive: false,
       });
-      circle.on('click', () => {
+      halo.addTo(group);
+
+      // Crisp custom L.divIcon badge marker (never broken Vite PNGs!)
+      const size = isSelected ? 34 : 28;
+      const useDarkText = col === palette.accent;
+      const badgeTextColor = useDarkText ? palette.onAccent : '#FFFFFF';
+      const marker = L.marker([c.lat, c.lng], {
+        zIndexOffset: isSelected ? 500 : 100,
+        icon: L.divIcon({
+          className: 'jagrik-marker-icon',
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+          html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${col};color:${badgeTextColor};border:${
+            isSelected ? '3px' : '2px'
+          } solid ${palette.card};box-shadow:${
+            isSelected
+              ? `0 0 0 2px ${ringStroke},0 4px 12px rgba(0,0,0,0.45)`
+              : '0 2px 8px rgba(0,0,0,0.35)'
+          };display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:${
+            isSelected ? '12px' : '11px'
+          };font-weight:700;cursor:pointer;">${c.independentReports}</div>`,
+        }),
+      });
+      marker.on('click', () => {
         setSelectedId(c.id);
         setMobilePanelTab('selected');
       });
-      circle.bindTooltip(
-        `<strong>${c.coarseArea}</strong><br/>${c.independentReports} independent reports · ${formatApproxDistance(
-          c.distanceMeters
+      marker.bindTooltip(
+        `<strong>${escapeHtml(c.coarseArea)}</strong><br/>${c.independentReports} independent reports · ${escapeHtml(
+          formatApproxDistance(c.distanceMeters)
         )}`,
-        { direction: 'top' }
+        { direction: 'top', offset: [0, -Math.round(size / 2)] }
       );
-      circle.addTo(group);
-      markerBoundsPoints.push([c.lat, c.lng]);
+      marker.addTo(group);
+      markerPoints.push([c.lat, c.lng]);
     });
 
-    if (scope === '500m' && radiusCircle) {
-      map.flyToBounds(radiusCircle.getBounds().pad(0.18), {
-        duration: 0.65,
-        maxZoom: 16,
-      });
-    } else if (markerBoundsPoints.length > 0) {
-      const bounds = L.latLngBounds(markerBoundsPoints);
-      map.flyToBounds(bounds.pad(0.18), {
-        duration: 0.65,
-        maxZoom: 12,
-      });
+    // Camera fit runs ONLY when scope/center/layer/retry changes (not on marker click!)
+    const fitKey = `${scope}|${layer}|${activeCenter.lat.toFixed(5)}|${activeCenter.lng.toFixed(5)}|${retryKey}`;
+    if (lastFitKeyRef.current !== fitKey) {
+      lastFitKeyRef.current = fitKey;
+      if (scope === '500m') {
+        const bounds = L.latLng(activeCenter.lat, activeCenter.lng).toBounds(RADIUS_METERS * 2);
+        map.fitBounds(bounds, {
+          padding: [28, 28],
+          maxZoom: 16,
+        });
+      } else if (markerPoints.length > 1) {
+        const bounds = L.latLngBounds(markerPoints);
+        map.fitBounds(bounds, {
+          padding: [36, 36],
+          maxZoom: 15,
+        });
+      } else if (markerPoints.length === 1) {
+        map.setView(markerPoints[0], 15);
+      } else {
+        map.setView([activeCenter.lat, activeCenter.lng], 15);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layer, scope, activeCenter, selected?.id, useSvgFallback, communityReports]);
-
-  useEffect(() => {
-    return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
-    };
-  }, []);
+  }, [layer, scope, activeCenter, selected?.id, useSvgFallback, communityReports, palette, activeThemeName, retryKey]);
 
   const svgLocalCoords = (lat: number, lng: number) => {
     const metersPerLat = 111320;
     const metersPerLng = 111320 * Math.cos((activeCenter.lat * Math.PI) / 180);
     const dxMeters = (lng - activeCenter.lng) * metersPerLng;
     const dyMeters = (lat - activeCenter.lat) * metersPerLat;
-    const scale = 185 / RADIUS_METERS;
+    const scale = 126 / RADIUS_METERS;
     return {
-      x: 500 + dxMeters * scale,
-      y: 310 - dyMeters * scale,
+      x: 300 + dxMeters * scale,
+      y: 200 - dyMeters * scale,
     };
   };
 
@@ -442,10 +661,16 @@ export function ThreatMapView({
 
           <button
             type="button"
-            onClick={() => setUseSvgFallback((v) => !v)}
+            onClick={() => {
+              if (useSvgFallback) {
+                handleRetryLiveMap();
+              } else {
+                setUseSvgFallback(true);
+              }
+            }}
             className="min-h-10 px-3.5 rounded-sm bg-dark-card border border-dark-outline font-mono text-mono-sm text-dark-muted hover:border-primary hover:text-primary whitespace-nowrap"
           >
-            {useSvgFallback ? t('map.liveTiles') : t('map.vectorView')}
+            {useSvgFallback ? t('map.retryLive') : t('map.vectorView')}
           </button>
         </div>
       </section>
@@ -672,10 +897,10 @@ export function ThreatMapView({
       </section>
 
       {/* Edge-to-Edge Map + Side Inspector */}
-      <div className="flex flex-col lg:flex-row flex-1 divide-y lg:divide-y-0 lg:divide-x divide-dark-outline min-w-0">
-        <div className="flex-1 relative h-[42dvh] min-h-[250px] lg:h-auto lg:min-h-[calc(100dvh-160px)] bg-dark-surface overflow-hidden min-w-0">
+      <div className="flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-dark-outline min-w-0">
+        <div className="relative isolate z-0 flex-none lg:flex-1 w-full h-[320px] min-h-[320px] sm:h-[380px] sm:min-h-[380px] lg:h-[calc(100dvh-180px)] lg:min-h-[480px] bg-dark-surface overflow-hidden min-w-0">
           {/* Mobile-only floating control bar: Within 500m | All cases + GPS recenter */}
-          <div className="lg:hidden absolute top-2.5 left-2.5 right-2.5 z-30 flex items-center justify-between gap-2 pointer-events-none">
+          <div className="lg:hidden absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
             <div
               role="group"
               aria-label="Mobile map radius scope"
@@ -726,39 +951,60 @@ export function ThreatMapView({
           </div>
 
           {!useSvgFallback ? (
-            <div
-              ref={mapContainerRef}
-              className="jagrik-leaflet w-full h-full lg:min-h-[calc(100dvh-160px)] z-10"
-              aria-label="Interactive regional threat map"
-            />
+            <div className="relative isolate z-0 w-full h-[320px] min-h-[320px] sm:h-[380px] sm:min-h-[380px] lg:h-full lg:min-h-[480px]">
+              <div
+                ref={mapContainerRef}
+                className="jagrik-leaflet w-full h-full"
+                style={{ width: '100%', height: '100%', minHeight: '320px' }}
+                aria-label="Interactive regional threat map"
+              />
+            </div>
           ) : (
-            <div className="w-full h-full lg:min-h-[calc(100dvh-160px)] relative bg-dark-surface flex items-center justify-center p-4">
-              <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
+            <div className="w-full h-[320px] min-h-[320px] sm:h-[380px] sm:min-h-[380px] lg:h-full relative bg-dark-surface flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+              <div className="absolute top-14 lg:top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <div className="pointer-events-auto flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.2).toFixed(1))))}
+                    aria-label="Zoom in"
+                    className="w-8 h-8 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card hover:border-primary"
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.2).toFixed(1))))}
+                    aria-label="Zoom out"
+                    className="w-8 h-8 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card hover:border-primary"
+                  >
+                    −
+                  </button>
+                  <span className="hidden sm:inline-block px-2 py-1 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-primary">
+                    {scope === '500m' ? 'VECTOR · 500m ZOOM' : 'VECTOR · ALL REGIONS'} ·{' '}
+                    {Math.round(zoom * 100)}%
+                  </span>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.2).toFixed(1))))}
-                  aria-label="Zoom in"
-                  className="w-8 h-8 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card hover:border-primary"
+                  onClick={handleRetryLiveMap}
+                  className="pointer-events-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-sm bg-primary text-on-primary font-mono text-[11px] font-semibold hover:bg-lime-soft transition-colors whitespace-nowrap"
                 >
-                  +
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    refresh
+                  </span>
+                  <span>{t('map.retryLive')}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.2).toFixed(1))))}
-                  aria-label="Zoom out"
-                  className="w-8 h-8 rounded-sm bg-dark-card border border-dark-outline text-dark-on-card hover:border-primary"
-                >
-                  −
-                </button>
-                <span className="px-2 py-1 rounded-sm bg-dark-card border border-dark-outline font-mono text-[11px] text-primary">
-                  {scope === '500m' ? 'VECTOR · 500m ZOOM' : 'VECTOR · ALL REGIONS'} ·{' '}
-                  {Math.round(zoom * 100)}%
-                </span>
               </div>
 
+              {tileErrorCount >= 5 && (
+                <div className="absolute bottom-12 left-3 right-3 sm:right-auto z-20 px-2.5 py-1 rounded-sm bg-dark-card/95 border border-dark-outline font-mono text-[10.5px] text-dark-muted">
+                  {t('map.fallbackNotice')}
+                </div>
+              )}
+
               <svg
-                viewBox="0 0 1000 620"
-                className="w-full h-full max-h-[500px] transition-transform duration-300"
+                viewBox="0 0 600 400"
+                className="w-full h-[320px] sm:h-[380px] lg:h-full transition-transform duration-300"
                 style={{ transform: `scale(${zoom})` }}
                 aria-label={
                   scope === '500m'
@@ -766,14 +1012,14 @@ export function ThreatMapView({
                     : 'India coarse regional threat vector map'
                 }
               >
-                {Array.from({ length: 12 }).map((_, i) => (
+                {Array.from({ length: 11 }).map((_, i) => (
                   <line
                     key={`vx-${i}`}
-                    x1={i * 90}
+                    x1={i * 60}
                     y1={0}
-                    x2={i * 90}
-                    y2={620}
-                    stroke="#36464C"
+                    x2={i * 60}
+                    y2={400}
+                    stroke={palette.outline}
                     strokeWidth="0.6"
                     strokeDasharray="3 6"
                   />
@@ -782,10 +1028,10 @@ export function ThreatMapView({
                   <line
                     key={`hz-${i}`}
                     x1={0}
-                    y1={i * 90}
-                    x2={1000}
-                    y2={i * 90}
-                    stroke="#36464C"
+                    y1={i * 55}
+                    x2={600}
+                    y2={i * 55}
+                    stroke={palette.outline}
                     strokeWidth="0.6"
                     strokeDasharray="3 6"
                   />
@@ -794,63 +1040,83 @@ export function ThreatMapView({
                 {scope === '500m' ? (
                   <>
                     <circle
-                      cx={500}
-                      cy={310}
-                      r={92}
+                      cx={300}
+                      cy={200}
+                      r={63}
                       fill="none"
-                      stroke="#36464C"
+                      stroke={palette.outline}
                       strokeWidth="1"
                       strokeDasharray="3 5"
                     />
                     <text
-                      x={500}
-                      y={212}
+                      x={300}
+                      y={131}
                       textAnchor="middle"
-                      fill="#ACB9BC"
-                      fontSize="11"
+                      fill={palette.muted}
+                      fontSize="10"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       250m
                     </text>
 
                     <circle
-                      cx={500}
-                      cy={310}
-                      r={185}
-                      fill="rgba(224,255,145,0.06)"
-                      stroke="#E0FF91"
+                      cx={300}
+                      cy={200}
+                      r={126}
+                      fill={palette.accent}
+                      fillOpacity="0.08"
+                      stroke={
+                        activeThemeName === 'light' || activeThemeName === 'sand'
+                          ? palette.accentText
+                          : palette.accent
+                      }
                       strokeWidth="2"
                       strokeDasharray="7 6"
                     />
                     <rect
-                      x={448}
-                      y={112}
-                      width="104"
-                      height="22"
+                      x={250}
+                      y={63}
+                      width="100"
+                      height="20"
                       rx="2"
-                      fill="#19272D"
-                      stroke="#E0FF91"
+                      fill={palette.card}
+                      stroke={
+                        activeThemeName === 'light' || activeThemeName === 'sand'
+                          ? palette.accentText
+                          : palette.accent
+                      }
                       strokeWidth="1"
                     />
                     <text
-                      x={500}
-                      y={127}
+                      x={300}
+                      y={77}
                       textAnchor="middle"
-                      fill="#E0FF91"
-                      fontSize="11"
+                      fill={
+                        activeThemeName === 'light' || activeThemeName === 'sand'
+                          ? palette.accentText
+                          : palette.accent
+                      }
+                      fontSize="10"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       500m RADIUS
                     </text>
 
-                    <circle cx={500} cy={310} r={6} fill="#E0FF91" stroke="#19272D" strokeWidth="2" />
+                    <circle
+                      cx={300}
+                      cy={200}
+                      r={6}
+                      fill={palette.accent}
+                      stroke={palette.card}
+                      strokeWidth="2"
+                    />
                     <text
-                      x={500}
-                      y={332}
+                      x={300}
+                      y={220}
                       textAnchor="middle"
-                      fill="#ACB9BC"
-                      fontSize="11"
+                      fill={palette.muted}
+                      fontSize="10"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {activeCenter.label}
@@ -859,31 +1125,34 @@ export function ThreatMapView({
                     {visibleClusters.map((c) => {
                       const pos = svgLocalCoords(c.lat, c.lng);
                       const col = colorForCluster(c);
-                      const r = Math.max(20, Math.min(44, c.independentReports * 2.4));
+                      const r = Math.max(14, Math.min(30, c.independentReports * 1.8));
                       const isSel = selected?.id === c.id;
                       return (
                         <g
                           key={c.id}
                           className="cursor-pointer"
-                          onClick={() => setSelectedId(c.id)}
+                          onClick={() => {
+                            setSelectedId(c.id);
+                            setMobilePanelTab('selected');
+                          }}
                         >
                           <circle
                             cx={pos.x}
                             cy={pos.y}
-                            r={r + (isSel ? 10 : 3)}
+                            r={r + (isSel ? 8 : 2)}
                             fill={col}
                             fillOpacity={isSel ? 0.3 : 0.16}
                             stroke={col}
                             strokeWidth={isSel ? 2.5 : 1.4}
                             strokeDasharray={layer === 'similarity' ? '5 4' : undefined}
                           />
-                          <circle cx={pos.x} cy={pos.y} r={5} fill={col} />
+                          <circle cx={pos.x} cy={pos.y} r={4.5} fill={col} />
                           <text
                             x={pos.x}
-                            y={pos.y - r - 8}
+                            y={pos.y - r - 6}
                             textAnchor="middle"
-                            fill="#FFFFFF"
-                            fontSize="12"
+                            fill={palette.text}
+                            fontSize="10"
                             fontFamily="JetBrains Mono, monospace"
                           >
                             {c.category.split(' ')[1] || c.category} ({c.independentReports})
@@ -893,22 +1162,25 @@ export function ThreatMapView({
                     })}
                   </>
                 ) : (
-                  <>
+                  <g transform="scale(0.6 0.645)">
                     <path
                       d="M445 65 L515 75 L545 125 L595 160 L660 205 L735 235 L780 265 L750 305 L685 320 L650 365 L580 420 L525 495 L465 565 L415 510 L355 430 L290 365 L260 295 L320 245 L365 185 L410 120 Z"
-                      fill="#1F3037"
-                      stroke="#36464C"
+                      fill={palette.card}
+                      stroke={palette.outline}
                       strokeWidth="2"
                     />
                     {visibleClusters.map((c) => {
                       const col = colorForCluster(c);
-                      const r = Math.max(16, Math.min(36, c.independentReports * 2));
+                      const r = Math.max(18, Math.min(38, c.independentReports * 2.1));
                       const isSel = selected?.id === c.id;
                       return (
                         <g
                           key={c.id}
                           className="cursor-pointer"
-                          onClick={() => setSelectedId(c.id)}
+                          onClick={() => {
+                            setSelectedId(c.id);
+                            setMobilePanelTab('selected');
+                          }}
                         >
                           <circle
                             cx={c.svgX}
@@ -920,13 +1192,13 @@ export function ThreatMapView({
                             strokeWidth={isSel ? 2.5 : 1.2}
                             strokeDasharray={layer === 'similarity' ? '5 4' : undefined}
                           />
-                          <circle cx={c.svgX} cy={c.svgY} r={4.5} fill={col} />
+                          <circle cx={c.svgX} cy={c.svgY} r={5} fill={col} />
                           <text
                             x={c.svgX}
                             y={c.svgY - r - 6}
                             textAnchor="middle"
-                            fill="#FFFFFF"
-                            fontSize="11"
+                            fill={palette.text}
+                            fontSize="14"
                             fontFamily="JetBrains Mono, monospace"
                           >
                             {c.coarseArea.split(',')[0]} ({c.independentReports})
@@ -934,7 +1206,7 @@ export function ThreatMapView({
                         </g>
                       );
                     })}
-                  </>
+                  </g>
                 )}
               </svg>
             </div>

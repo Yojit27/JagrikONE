@@ -20,6 +20,7 @@ interface ProfileViewProps {
   onSetTheme?: (next: 'dark' | 'light') => void;
   onUpdateProfile: (patch: Partial<Profile>) => void;
   onOpenLanguage: () => void;
+  onOpenPermissions?: () => void;
   showToast: (msg: string) => void;
 }
 
@@ -36,6 +37,7 @@ export function ProfileView({
   onSetTheme,
   onUpdateProfile,
   onOpenLanguage,
+  onOpenPermissions,
   showToast,
 }: ProfileViewProps) {
   const { t } = useLanguage();
@@ -604,6 +606,22 @@ export function ProfileView({
                 {profile.voiceInputEnabled ? t('common.on') : t('common.off')}
               </span>
             </button>
+
+            {onOpenPermissions && (
+              <button
+                type="button"
+                onClick={onOpenPermissions}
+                className="p-gutter-md rounded-sm bg-dark-card border border-dark-outline flex items-center justify-between text-left hover:border-primary transition-colors"
+              >
+                <span className="flex items-center gap-2 font-label text-label-md text-dark-on-card">
+                  <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
+                    shield_lock
+                  </span>
+                  <span>{t('perm.profileBtn')}</span>
+                </span>
+                <span className="font-mono text-mono-sm text-primary">{t('perm.manage')}</span>
+              </button>
+            )}
           </div>
 
         </section>

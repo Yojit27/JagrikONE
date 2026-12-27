@@ -7,6 +7,11 @@ import { HeaderNav } from './components/HeaderNav';
 import { LoadingScreen } from './components/LoadingScreen';
 import { EmergencyPanel } from './components/EmergencyPanel';
 import { LanguageModal } from './components/LanguageModal';
+import {
+  PermissionsModal,
+  PERMS_PROMPTED_KEY,
+  queryDevicePermissions,
+} from './components/PermissionsModal';
 import { HomeView } from './views/HomeView';
 import { CheckView } from './views/CheckView';
 import { ReportView } from './views/ReportView';
@@ -67,6 +72,9 @@ export default function App() {
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [emergencyBank, setEmergencyBank] = useState<string | undefined>(undefined);
   const [langModalOpen, setLangModalOpen] = useState(false);
+  const [loadingDone, setLoadingDone] = useState(false);
+  const [permsModalOpen, setPermsModalOpen] = useState(false);
+  const permsAutoCheckedRef = React.useRef(false);
 
   const openEmergency = (bankName?: string) => {
     setEmergencyBank(typeof bankName === 'string' && bankName.trim() ? bankName.trim() : undefined);
@@ -224,6 +232,72 @@ export default function App() {
   };
 
   const shouldShowAuth = !store.needsOnboarding && (showAuthScreen || (!store.authUser && !guestMode));
+
+  // Auto-prompt Device Permissions once after Loading Screen + Onboarding + Auth
+  // (skipped automatically if already prompted or if all 3 permissions are already granted)
+  useEffect(() => {
+    if (!loadingDone || store.needsOnboarding || shouldShowAuth || emergencyOpen) return;
+    if (permsAutoCheckedRef.current) return;
+    permsAutoCheckedRef.current = true;
+
+    let alreadyPrompted = false;
+    try {
+      alreadyPrompted = localStorage.getItem(PERMS_PROMPTED_KEY) === '1';
+    } catch {
+      alreadyPrompted = false;
+    }
+
+    let cancelled = false;
+    void queryDevicePermissions().then((snap) => {
+      if (cancelled) return;
+
+      // Silently lock GPS if already granted so Threat Map centers automatically
+      if (
+        snap.location === 'granted' &&
+        typeof navigator !== 'undefined' &&
+        navigator.geolocation
+      ) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            if (cancelled) return;
+            setGpsState({
+              status: 'granted',
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+              accuracy: position.coords.accuracy ?? null,
+              errorMessage: null,
+            });
+          },
+          () => {
+            // ignore silent boot lookup errors
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        );
+      }
+
+      const allGranted =
+        snap.location === 'granted' &&
+        snap.camera === 'granted' &&
+        snap.microphone === 'granted';
+
+      if (allGranted) {
+        try {
+          localStorage.setItem(PERMS_PROMPTED_KEY, '1');
+        } catch {
+          // ignore storage errors
+        }
+        return;
+      }
+
+      if (!alreadyPrompted) {
+        setPermsModalOpen(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadingDone, store.needsOnboarding, shouldShowAuth, emergencyOpen]);
 
   const handleContinueAsGuest = () => {
     try {
@@ -419,6 +493,7 @@ export default function App() {
             gpsState={gpsState}
             onRequestGps={handleRequestGps}
             onSelectTab={(tab, preset) => handleSelectTab(tab, preset)}
+            theme={store.theme}
           />
         )}
 
@@ -473,6 +548,7 @@ export default function App() {
             onSetTheme={store.setTheme}
             onUpdateProfile={store.updateProfile}
             onOpenLanguage={() => setLangModalOpen(true)}
+            onOpenPermissions={() => setPermsModalOpen(true)}
             showToast={store.showToast}
           />
         )}
@@ -512,7 +588,7 @@ export default function App() {
       )}
 
       {/* Initial Cordon-style 000% -> 100% Loading Screen */}
-      <LoadingScreen runId={loaderRunId} />
+      <LoadingScreen runId={loaderRunId} onHidden={() => setLoadingDone(true)} />
 
       {/* 100% Static Zero-AI Red Emergency 1930 Panel */}
       <EmergencyPanel
@@ -544,6 +620,32 @@ export default function App() {
           store.showToast(t('common.languageSwitched'));
         }}
         onClose={() => setLangModalOpen(false)}
+      />
+
+      {/* All-in-One Device Permissions Modal (Location + Camera + Microphone) */}
+      <PermissionsModal
+        open={permsModalOpen}
+        onClose={(markPrompted = true) => {
+          if (markPrompted) {
+            try {
+              localStorage.setItem(PERMS_PROMPTED_KEY, '1');
+            } catch {
+              // ignore storage errors
+            }
+          }
+          setPermsModalOpen(false);
+        }}
+        onLocationGranted={({ lat, lng, accuracy }) => {
+          setGpsState({
+            status: 'granted',
+            lat,
+            lng,
+            accuracy,
+            errorMessage: null,
+          });
+          setMapScope('500m');
+        }}
+        onCompleteToast={(msg) => store.showToast(msg)}
       />
 
       {/* Subtle Toast Notification */}
